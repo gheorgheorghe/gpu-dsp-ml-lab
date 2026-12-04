@@ -1,0 +1,58 @@
+[
+  {
+    "case": "tower_clutter_hil_study.html:L21 (before=0.10)",
+    "before_score": 0.1,
+    "after_score": 0.1,
+    "after_flags": [
+      "dense:numbers_in_s2(7>3)",
+      "dense:long_sentence_s2(68w>44w)",
+      "dense:numbers_in_s3(9>3)",
+      "dense:long_sentence_s3(50w>44w)",
+      "dense:jargon_chain_s3(AXI-DMA, MM2S, PL, PL)"
+    ],
+    "stats": {
+      "wall_s": 93.21,
+      "prompt_tok": 984,
+      "gen_tok": 222,
+      "gen_tps": 5.05,
+      "prompt_tps": 19.9
+    },
+    "before": "Replaces the uniform zero-Doppler clutter bar in sv_radar_echo_gen.sv with a first-principles monostatic baseband I/Q clutter engine anchored to real terrain-radar DEM/LOS exports at three actual field deployment sites: Hawthorne Rooftop (One Rocket Rd parking structure near Lowe\u2019s, 20 m AGL, N 0\u00b0), Columbus AFB Tripod (SW of Runways 13/31, 2.5 m AGL, NE 45\u00b0), and Point Mugu Beach Tripod (Shoreline, 2.5 m AGL, SW 225\u00b0). Baseband Q1.15 frames stream cleanly through the existing ZUBoard 1CG AXI-DMA MM2S path ( CTRL[0] src_sel=1 , zero PL CLB cost) and the bit-exact 256\u00d764 PL R2SDF FFT + 2D CA-CFAR + Cortex-R5F post-CFAR MTI notch ( \u00b18.0 m/s ).",
+    "after": "The radar echo generator no longer uses a flat zero-Doppler clutter bar. Instead it builds baseband I/Q clutter from first principles, using real terrain and line-of-sight data from three actual field sites: a rooftop near Lowe's on One Rocket Road (20 m above ground, due north), a tripod southwest of Runways 13/31 at Columbus AFB (2.5 m above ground, northeast 45\u00b0), and a tripod at Point Mugu Beach (2.5 m above ground, southwest 225\u00b0). These Q1.15 baseband frames stream through the existing ZUBoard 1CG AXI-DMA MM2S path with no extra PL logic, then pass through a bit-exact 256\u00d764 PL R2SDF FFT, 2D CA-CFAR detection, and a Cortex-R5F post-CFAR MTI notch with a \u00b18.0 m/s window."
+  },
+  {
+    "case": "tower_clutter_hil_study.html:L187 (before=0.10)",
+    "before_score": 0.1,
+    "after_score": 0.75,
+    "after_flags": [
+      "dense:long_sentence_s1(47w>44w)"
+    ],
+    "stats": {
+      "wall_s": 17.73,
+      "prompt_tok": 915,
+      "gen_tok": 113,
+      "gen_tps": 6.46,
+      "prompt_tps": 10.69
+    },
+    "before": "Adds Phase 2 (Billingsley wind-blown foliage / Morchin sea-wave ICM + tripod sway), Phase 3 (heavy-tailed K-distribution spatial texture, \u03bd=0.9 sea / 1.6 urban / 3.2 airfield), and Phase 4 (2nd-trip range-folded DEM clutter beyond 5 km, moving road traffic / coastal boat, -15.5 m/s diffuse rain cell, and \u00b168 m/s wind-turbine blade flash), then tests STC/AGC + Pre-FFT 3-Pulse Binomial MTI and 2D CA / OS / GO-CFAR on the three hardest low-elevation clutter regimes.",
+    "after": "The update adds four stages: wind-blown foliage and sea-wave motion with tripod sway, heavy-tailed spatial textures tuned differently for sea, urban, and airfield scenes, and range-folded terrain clutter beyond five kilometers including moving roads, coastal boats, rain cells, and wind-turbine blade glints. It then tests moving-target detection and constant-false-alarm-rate detectors on the three hardest low-angle clutter cases."
+  },
+  {
+    "case": "tower_clutter_hil_study.html:L320 (before=0.25)",
+    "before_score": 0.25,
+    "after_score": 0.5,
+    "after_flags": [
+      "dense:numbers_in_s2(6>3)",
+      "dense:numeric_ratio(7/46=15%)"
+    ],
+    "stats": {
+      "wall_s": 17.05,
+      "prompt_tok": 823,
+      "gen_tok": 81,
+      "gen_tps": 6.28,
+      "prompt_tps": 19.74
+    },
+    "before": "Provenance receipt: live-silicon-mm2s (ZUBoard 1CG 150 MHz PL MM2S + real terrain-radar DEMs) \u00b7 generated 2026-12-04T07:26:22Z \u00b7 commit e115eba \u00b7 command python host/run_clutter_hil_study.py --live .",
+    "after": "This result comes from a live FPGA test on a ZUBoard running at 150 MHz, using real terrain radar maps. It was generated on December 4, 2026 at 07:26:22 UTC, from commit e115eba, using the command python host/run_clutter_hil_study.py --live."
+  }
+]
