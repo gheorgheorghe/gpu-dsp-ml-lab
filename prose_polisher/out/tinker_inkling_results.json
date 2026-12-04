@@ -1,0 +1,163 @@
+{
+  "base_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "renderer": "tml_v0",
+  "lora_r": 32,
+  "batch_size": 8,
+  "sft_epochs": 5,
+  "rest_rounds": 1,
+  "sft_checkpoint": "tinker://b8aaeb70-64a4-5969-92c7-ec6bcf08dfd4:train:0/sampler_weights/tech_prose_sft_v2",
+  "final_checkpoint": "tinker://b8aaeb70-64a4-5969-92c7-ec6bcf08dfd4:train:0/sampler_weights/tech_prose_rest_v2",
+  "total_wall_s": 437.55,
+  "sft_history": [
+    {
+      "epoch": 1,
+      "loss_sum": 5296.31,
+      "lr": 0.00026,
+      "wall_s": 82.42
+    },
+    {
+      "epoch": 2,
+      "loss_sum": 3558.92,
+      "lr": 0.00021,
+      "wall_s": 73.58
+    },
+    {
+      "epoch": 3,
+      "loss_sum": 2477.06,
+      "lr": 0.00016,
+      "wall_s": 65.83
+    },
+    {
+      "epoch": 4,
+      "loss_sum": 1672.96,
+      "lr": 0.00011,
+      "wall_s": 60.32
+    },
+    {
+      "epoch": 5,
+      "loss_sum": 1005.94,
+      "lr": 6e-05,
+      "wall_s": 55.73
+    }
+  ],
+  "rest_summary": {
+    "enabled": true,
+    "winners": 34,
+    "total": 34
+  },
+  "eval_jsonl_clean": "8/8",
+  "eval_jsonl_wall_s": 6.63,
+  "eval_jsonl_results": [
+    {
+      "case": "hil_adev_gap_10",
+      "before_score": 0.1,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 74,
+      "before": "Live Silicon vs. Offline Model Reconciliation & 1 kHz Slope Caveat: (1) On the live 10-min XCZU1CG zero-rate soak, Stage 1 v4 SelfCal shows a common-mode ramp yielding mean bias [-1.46, -1.71, -1.56] dph (~26x larger than the 0.06 dph target model) and effective RRW 14.2 deg/hr^1.5 (~44x higher than the 0.32 offline model used in Missions C & D). (2) Live 1 kHz SelfCal ADEV has a -0.92 log-log slope (differentiated broadband feedforward 2*d(SX)/dt noise rather than -0.5 white-rate ARW), which explains why SelfCal's 1 kHz RMS noise (0.2255 dps) is 25% higher than Uncal 130 (0.1832 dps).",
+      "after": "On the live ten-minute ZUBoard 1CG gyro soak, SelfCal's uncompensated bias drifted much faster than the offline model predicted, and its effective rate random walk came out far worse than modeled. That is why the uncalibrated gyro was used for the C and D gyrocompass runs."
+    },
+    {
+      "case": "hil_auto_intro_04",
+      "before_score": 0.1,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 75,
+      "before": "A real 15.0 min, 17.28 km (10.74 mi) GNSS-denied canyon drive anchored to the exact OpenStreetMap road centerline and 15.8 m/px AWS Terrarium DEM of the Santa Monica Mountains: westbound along Pacific Coast Highway from Malibu Lagoon, an 8 s traffic-light stop and right turn onto northbound Malibu Canyon Rd, climbing through the steep gorge and Malibu Canyon Tunnel (34.0693 N, -118.7078 W), past Mulholland Hwy onto Las Virgenes Rd, and pulling into McDonald's Lost Hills (4785 Las Virgenes Rd, Calabasas \u00b7 z = 236 m). A 15-State so(3) ES-EKF fuses 10 Hz Non-Holonomic Constraints (vy=vz=0) and Wheel-Speed Odometry (0.15% tire scale error + slip).",
+      "after": "A real 15-minute drive through the Santa Monica Mountains with GPS switched off, following the actual Malibu Canyon road from Pacific Coast Highway up through the canyon and tunnel to Lost Hills. A 15-state gyro filter fuses wheel speed and no-sideways-motion constraints to track position without GPS."
+    },
+    {
+      "case": "hil_auto_verdict_11",
+      "before_score": 0.1,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 98,
+      "before": "PCH Malibu -> McDonald's Lost Hills Verdict (17.28 km \u00b7 15 min \u00b7 Zero GPS \u00b7 Live Silicon Gyros): Stage 1 v4 SelfCal reaches the Lost Hills McDonald's block within 82.7 m (0.478% of distance, 0.83 deg max yaw drift; ~2x the 40 m parking-lot reference radius) \u2014 70.5x tighter than Consumer MEMS (5.83 km off-course, 42.7 deg yaw runaway) and 72.7x tighter open-loop. (Note: the live silicon common-mode bias ramp partially reverses sign over this 15-min capture.)",
+      "after": "On the Malibu Canyon to Lost Hills McDonald's drive, our Stage 1 v4 SelfCal gyro reached the target block within 83 meters with under a degree of heading drift. Consumer MEMS chips drifted nearly six kilometers off course and lost forty degrees of heading over the same stretch. One caveat: the live chip's common-mode bias shifted partway through the capture, which partially reverses the raw drift trend."
+    },
+    {
+      "case": "ppt_charge_drift_27",
+      "before_score": 0.1,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 110,
+      "before": "Bench HIL validation on packaged MEMS device (1.0-1.6 kHz sweeps; 0 g steady lock from T = 10 s to 1500 s) revealed dielectric charge trapping: -18 Hz consecutive sweep drift and -30 Hz continuous resonance decay over 1500 s, swamping the 3-5 Hz/g scale factor signal.",
+      "after": "On our packaged MEMS sensor, bench tests across the 1.0-1.6 kHz band showed that trapped charge in the dielectric shifts the resonator frequency as the device sits at rest. Across consecutive sweeps the frequency drifted by 18 Hz, and over 25 minutes of continuous measurement it decayed by 30 Hz. That drift is larger than the 3-5 Hz per g signal we want to measure, so uncompensated it would swamp the true acceleration reading."
+    },
+    {
+      "case": "pol_two_interfaces_38",
+      "before_score": 0.75,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 66,
+      "before": "Our physics forward model exploits the air-water boundary as an angle-dependent Fresnel polarizing filter mapping incident solar elevation P to submerged Angle of Polarization (AOP), retaining exactly two optical transforms: air-ocean surface refraction followed by a single subsurface scattering event toward the detector.",
+      "after": "Our forward model treats the air-water surface as an angle-dependent polarizing filter that maps the sun's elevation angle onto the polarization angle of light leaving the surface. Each simulated pixel captures exactly two optical effects: refraction at the surface and a single subsurface scattering event toward the sensor."
+    },
+    {
+      "case": "thesis_axi_dma_19",
+      "before_score": 0.0,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 74,
+      "before": "Post-HLS IP export (0 synthesis errors) -> Vivado BD integration -> bitstream (.bit/.hwh) generation: employing bidirectional AXI-DMA (MM2S + S2MM AXI4-Stream, 64-bit burst) rather than discrete AXI4-Lite MMIO register banks is crucial to seamlessly scale high-dimensional multilayer DNN I/O.",
+      "after": "After HLS synthesis completed without errors, we exported the IP block and integrated it into a Vivado block design to generate a bitstream. Using a DMA engine with AXI-Stream ports for both input and output, rather than a simple register interface, lets us move large multilayer network data efficiently to and from the FPGA."
+    },
+    {
+      "case": "pol_lab_setup_40",
+      "before_score": 0.25,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 58,
+      "before": "Bench apparatus: iPhone 7 + 140 deg fisheye lens + rotating linear polarizer (0/45/90/135 deg) submerged at tank bottom beneath collimated overhead torch; RGB Bayer data restricted to green channel for peak SNR.",
+      "after": "In our bench setup, an iPhone 7 with a wide-angle fisheye lens and a rotating polarizer was submerged at the bottom of a tank beneath a bright overhead flashlight. We kept only the green channel of the camera sensor to maximize signal quality."
+    },
+    {
+      "case": "ppt_asym_bias_26",
+      "before_score": 0.1,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 71,
+      "before": "Standard symmetric-bias MEMS accelerometers (VB = VC = 10 V) yield a zero-centered nonlinear parabolic f_res(a) curve (low sensitivity at a = 0 g); asymmetric differential biasing (VB = 10 V, VC = 1 V) shifts the parabola apex laterally, unlocking steeper local df/dg slope and improved linearity around 0 g (verified over [-10, +10] g in 1 g sweeps).",
+      "after": "Standard symmetric-bias MEMS accelerometers have low sensitivity right at zero gravity because their frequency response curve is flat near the center. Biasing the two capacitors unevenly shifts that curve sideways, putting the steep part of the response right over the zero-g point and improving linearity across the measured range."
+    }
+  ],
+  "study_bench_clean": "0/3",
+  "study_bench_wall_s": 5.6,
+  "study_bench_results": [
+    {
+      "case": "r5f_autonomous_selfcal_gn.html:L20 (before=0.10)",
+      "before_score": 0.1,
+      "after_score": 0.75,
+      "after_flags": [
+        "dense:numbers_in_s1(5>3)"
+      ],
+      "n_tokens": 67,
+      "before": "Deterministic, heap-free C99 implementation ( sw/r5f_realtime/src/drg_selfcal_gn.c ) combining non-blocking 4-electrode Gauss-Newton / Levenberg-Marquardt mode-matching ( BT1, BT2, BX1, BX2 ) with the full Fix 1A\u20133C SelfCal control architecture and Fix 4A\u20134C Real-Silicon Noise Upgrades (Synchronous Adaptive LMS f d +2f d Dither Canceller, Band-Limited dsx/dt Differentiator, and Optimal Slow Wiener \u03c4 SC ) mapped onto Stage 1 v4 RTL registers ( 0x5A55_0104 ) and verified across 6 C99 HIL scenarios + 15/15 pytest checks.",
+      "after": "A clean-room C99 model of the SelfCal ASIC testbench that runs the full four-electrode Gauss-Newton sensor model and the Fix 1A through 4C SelfCal algorithms directly on the Stage 1 v4 RTL, verified across six hardware-in-the-loop scenarios."
+    },
+    {
+      "case": "mems_gyro_hardware_startup_feasibility.html:L32 (before=0.10)",
+      "before_score": 0.1,
+      "after_score": 0.5,
+      "after_flags": [
+        "dense:numbers_in_s2(5>3)",
+        "dense:long_sentence_s2(45w>44w)"
+      ],
+      "n_tokens": 126,
+      "before": "1. Our Digital Core Is Already Production-Class \u2014 The Real Battle Is Physics, Packaging & Test: Our live XCZU1CG Stage 1 v4 control engine ( 0.91 \u03bcHz 40-bit NCO, 24-bit Q2.22 lock-in, 32-bit Q10.22 PI loops, 0xB0/0xB4 DRIVE_PHI_TEMPCO , Schmitt Slew-Freeze, CTRL[9] Mode-Reversal, and Cortex-R5F Gauss-Newton tuner) already sits below 0.027 \u00b0/hr fixed-point floor and fits all 3 gyro axes inside a single $75 XCZU1CG once the synthetic HIL plant is removed. Turning it into a physical gyro shifts 85% of technical risk to zeptofarad capacitive pickoff, HV electrostatic bias stability, sub-mTorr NEG getter vacuum longevity, and thermal/stress hysteresis .",
+      "after": "1. Our Digital Core Is Already Production-Class \u2014 The Real Battle Is Physics, Packaging & Test: Our live XCZU1CG Stage 1 v4 controller already meets our stability target and fits all three gyro axes on a single $75 ZUBoard 1CG once the synthetic test model is removed. Moving from simulation to hardware shifts most of the remaining risk onto the physical gyro: zeptoFarad capacitive pickoff, high-voltage electrostatic bias stability, sub-millitorr getter vacuum longevity, and thermal and stress hysteresis."
+    },
+    {
+      "case": "stage2_radar_rdm_cfar_rtl.html:L143 (before=0.10)",
+      "before_score": 0.1,
+      "after_score": 0.5,
+      "after_flags": [
+        "dense:numbers_in_s1(4>3)",
+        "dense:jargon_chain_s1(FFT, FPGA, DMA, INT8)"
+      ],
+      "n_tokens": 67,
+      "before": "Because both FFT engines use iterative in-place radix-2 BRAM scheduling (4 DSP48E2 each), the corner-turn uses single-buffer BRAM, and sv_ca_cfar_2d uses a streaming (2H_R+1)=9 -column line buffer instead of storing the full RDM, the entire Stage 2 Radar front-end co-exists comfortably alongside the Stage 2 INT8 Hybrid-KalmanNet neural tracker (12,085 params, 9.79 \u03bcs latency) and PS-PL AXI-DMA infrastructure on a single Avnet ZUBoard 1CG ( XCZU1CG ).",
+      "after": "Because both FFT engines reuse the same radix-2 FPGA architecture and share on-chip memory with the neural tracker and DMA hardware, the full Stage 2 radar front-end fits comfortably on a single Zynq ZUBoard 1CG alongside the INT8 Kalman filter network."
+    }
+  ]
+}
