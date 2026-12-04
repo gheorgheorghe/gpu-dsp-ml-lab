@@ -1,0 +1,7 @@
+# Large local GGUF weights, llama.cpp binaries, QLoRA checkpoints, and runtime logs
+models/
+bin/
+out/qlora_prose_adapter/
+out/*.log
+__pycache__/
+*.py[cod]

@@ -1,0 +1,19 @@
+Offloading the static DC physics model from the FPGA onto the processor lets us change device parameters like Q factor or electrode bias in the middle of a simulation. That way we can swap in a new virtual device in a single run without waiting thirty minutes to rebuild a new bitstream.
+
+When converting a continuous-time resonator model to fixed-point hardware, we keep quantization error small and move unchanging DC terms off the FPGA to leave timing slack for a faster clock. The fast harmonic model and its integrators stay on programmable logic.
+
+Code compiled to C on the processing system can be tuned live during a run, but the processor cannot keep up with high-frequency carrier sine waves. Blocks compiled to hardware logic cannot be edited on the fly without regenerating the bitstream. That is why modulators and integrators go on programmable logic while slower PID loops stay on the processor for live tuning.
+
+Conventional MEMS accelerometers apply equal bias voltages to both terminals, which produces a symmetric parabolic response centered at zero acceleration. Using an asymmetric differential bias shifts the parabola sideways, giving higher sensitivity and a cleaner linear region right around zero g.
+
+When we replaced the simulated plant with a real packaged MEMS accelerometer, charge buildup caused the resonant frequency to drift downward by roughly 18 Hz from one sweep to the next. Over a longer lock test at zero acceleration, the resonance drifted by 30 Hz, swamping the few-hertz shift expected from a 1 g input.
+
+Our old analog bench setup had a narrow PID range and messy cabling. Switching to an FPGA-based board with an external ADC let us reuse the exact same hardware rig for both live device testing and simulation simply by loading a different bitstream.
+
+Maytagging is a classic gyrocompassing technique where you rotate the sensor to a new heading, hold still, average the gyro output, and repeat across several orientations.
+
+Because the unknown heading angle sits inside a cosine term, the north-finding measurement equations cannot be written as a simple linear system. Instead, we use a nonlinear least-squares solver that evaluates the residual error at an initial guess and iteratively refines the parameters using the Jacobian until the residual converges.
+
+In simulation, averaging ten seconds of gyro data at each orientation gave enough signal over Earth's rotation rate to recover heading within about two degrees across eight stops, or five degrees across six stops. Performance breaks down once the signal-to-noise ratio drops to one or fewer than four orientations are measured.
+
+On real rover test data, we recorded raw gyro streams across eight known headings, holding still for at least ten seconds at each stop and tapping the sensor between rotations to mark the averaging windows. Feeding those averages into the nonlinear solver recovered true heading within two degrees.

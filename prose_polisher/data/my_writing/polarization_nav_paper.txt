@@ -1,0 +1,15 @@
+Scientists have long studied how land and sea animals use sky patterns to navigate. Ants, bees, crickets, dung beetles, and migratory birds all read time-varying patterns of polarized light in the sky to figure out their heading.
+
+Inspired by the mantis shrimp's vision system, researchers built an underwater geolocation method that measures polarized sunlight beneath the surface and fits those readings to a physical model of the sun's position. The method works reliably down to twenty meters, while structured polarization patterns remain visible much deeper.
+
+An open problem with the single-scattering model is that it only holds when the sun sits high above the horizon. At low sun angles, the underwater camera sees mostly diffuse skylight rather than direct sunlight, introducing effects the simple model misses and sharply degrading position accuracy.
+
+Another approach to underwater navigation mimics GPS by placing low-frequency acoustic beacons across the seafloor so submarines can triangulate their position. The main drawback is cost and coverage: deploying a beacon network across the entire open ocean is impractical.
+
+Earlier underwater polarization studies modeled surface refraction and single Rayleigh scattering to predict light patterns from first principles. However, those models depended on strict assumptions like clear water, narrow viewing angles, and specific test sites.
+
+In our model, light polarization lets us estimate sun position from ocean-obscured light because the air-water boundary acts like a polarizing filter whose output depends on the incoming ray angle. We track only two physical steps: refraction at the water surface and a single scattering event underwater that redirects light toward the camera.
+
+Because the optical transformations are linear, we can split the measured light cleanly into direct sunlight and diffuse skylight components. Sunlight has no circular polarization, so the fourth term of the Stokes vector drops out and the polarization angle follows directly from the remaining linear components.
+
+To measure the polarization state in the lab, we mount a linear polarizing filter in front of a fisheye smartphone camera at the bottom of a water tank and capture frames at four filter rotations. Although the camera records three color channels, we use only the green channel because it gives the cleanest signal-to-noise ratio.

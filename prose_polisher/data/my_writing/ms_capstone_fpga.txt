@@ -1,0 +1,19 @@
+PyTorch is the development platform of choice for many engineers designing neural network algorithms in Python. Its CUDA package makes it easy to accelerate neural network math on desktop GPUs, but GPU power consumption is too high for embedded System-on-a-Chip hardware. Instead, embedded systems usually rely on a dedicated ASIC for mature products or a reconfigurable FPGA for prototyping, both with much better power efficiency than a GPU.
+
+While GPUs excel at wide parallel math, FPGAs accelerate workloads in two ways: pipelining operations through programmable logic at high clock speeds for steady DSP throughput, and unrolling loops across logic fabric to cut latency. In many embedded systems, that FPGA fabric sits next to a lightweight ARM processor running Linux on a single FPGA-SoC board.
+
+In the past, FPGA design was too slow for rapid algorithm prototyping because writing hardware description language by hand is tedious and takes deep experience. High-Level Synthesis tools change that workflow by generating and verifying hardware logic directly from C++. Developers can write algorithms in C++ and add simple directives for loop unrolling and pipelining to speed up execution.
+
+This work extends earlier PYNQ neural-network guides from small single-layer demos to scalable multilayer networks with ReLU activations. The goal is a clear, generalizable workflow for designing custom backpropagation accelerators of arbitrary layer shape, with clean data transfers and straightforward code structure.
+
+The PYNQ-Z1 board is a convenient platform because a ready-made Linux image already runs on its Zynq chip. Other Zynq and UltraScale+ boards can run the same software stack, though most require building the Linux image from scratch in Ubuntu. Once the image is flashed onto a microSD card, the host PC talks to the board over Ethernet using Jupyter notebooks and SSH.
+
+Although PYNQ Linux ships with Python and NumPy pre-installed, PyTorch has to be built on the board. Adding swap memory first prevents the build from running out of RAM, after which PyTorch can be compiled directly from source with single-job builds.
+
+After synthesizing the C++ accelerator and exporting the hardware block with no errors, you wire it into a Vivado block design to build the FPGA bitstream. Using a bidirectional DMA engine with AXI-Streaming instead of individual register ports keeps the design scalable when larger networks need to move many inputs and outputs at once.
+
+Measured latency results confirm that loop pipelining and unrolling speed up backpropagation on hardware. That points to even larger gains on Zynq UltraScale+ devices, which offer roughly an order of magnitude more programmable logic than the Zynq-7000 test board.
+
+One confounding factor in these measurements is DMA transfer time. The higher latency on the largest five-layer network likely comes from moving more than four times as many data elements between the processor and the FPGA fabric.
+
+This project demonstrates a practical workflow for accelerating PyTorch backpropagation on an FPGA using Vivado HLS and PYNQ. Latency measurements across different network sizes and optimization directives confirm real hardware speedup that scales naturally to larger FPGAs.

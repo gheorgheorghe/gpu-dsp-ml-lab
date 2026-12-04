@@ -1,0 +1,12 @@
+# Python / virtualenvs / caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Large trained checkpoints & binaries
+out/*.pt
+prose_polisher/models/
+prose_polisher/bin/
+prose_polisher/out/qlora_prose_adapter/
+prose_polisher/out/*.log

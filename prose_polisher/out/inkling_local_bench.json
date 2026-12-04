@@ -1,0 +1,53 @@
+[
+  {
+    "case": "r5f_autonomous_selfcal_gn.html:L20 (before=0.10)",
+    "before_score": 0.1,
+    "after_score": 1.0,
+    "after_flags": [],
+    "stats": {
+      "wall_s": 18.54,
+      "prompt_tok": 925,
+      "gen_tok": 81,
+      "gen_tps": 4.44,
+      "prompt_tps": 7.98
+    },
+    "before": "Deterministic, heap-free C99 implementation ( sw/r5f_realtime/src/drg_selfcal_gn.c ) combining non-blocking 4-electrode Gauss-Newton / Levenberg-Marquardt mode-matching ( BT1, BT2, BX1, BX2 ) with the full Fix 1A\u20133C SelfCal control architecture and Fix 4A\u20134C Real-Silicon Noise Upgrades (Synchronous Adaptive LMS f d +2f d Dither Canceller, Band-Limited dsx/dt Differentiator, and Optimal Slow Wiener \u03c4 SC ) mapped onto Stage 1 v4 RTL registers ( 0x5A55_0104 ) and verified across 6 C99 HIL scenarios + 15/15 pytest checks.",
+    "after": "A fixed-memory C99 program combines a non-blocking Gauss-Newton and Levenberg-Marquardt fit for four electrodes with the full SelfCal control scheme and noise upgrades, then maps it onto the Stage 1 v4 hardware registers. It has been tested across six hardware-in-the-loop scenarios and passes all fifteen pytest checks."
+  },
+  {
+    "case": "mems_gyro_hardware_startup_feasibility.html:L32 (before=0.10)",
+    "before_score": 0.1,
+    "after_score": 1.0,
+    "after_flags": [],
+    "stats": {
+      "wall_s": 37.3,
+      "prompt_tok": 967,
+      "gen_tok": 108,
+      "gen_tps": 4.59,
+      "prompt_tps": 16.39
+    },
+    "before": "1. Our Digital Core Is Already Production-Class \u2014 The Real Battle Is Physics, Packaging & Test: Our live XCZU1CG Stage 1 v4 control engine ( 0.91 \u03bcHz 40-bit NCO, 24-bit Q2.22 lock-in, 32-bit Q10.22 PI loops, 0xB0/0xB4 DRIVE_PHI_TEMPCO , Schmitt Slew-Freeze, CTRL[9] Mode-Reversal, and Cortex-R5F Gauss-Newton tuner) already sits below 0.027 \u00b0/hr fixed-point floor and fits all 3 gyro axes inside a single $75 XCZU1CG once the synthetic HIL plant is removed. Turning it into a physical gyro shifts 85% of technical risk to zeptofarad capacitive pickoff, HV electrostatic bias stability, sub-mTorr NEG getter vacuum longevity, and thermal/stress hysteresis .",
+    "after": "Our control engine is already production-ready. It runs on a small FPGA and stays below a fixed-point error floor of 0.027 degrees per hour, and it fits all three gyro axes in a single $75 chip once the synthetic test plant is removed. The hard part is turning it into a real gyro: tiny capacitive pickoffs, stable high-voltage electrostatic bias, long-lasting vacuum, and thermal and stress hysteresis."
+  },
+  {
+    "case": "stage2_radar_rdm_cfar_rtl.html:L143 (before=0.10)",
+    "before_score": 0.1,
+    "after_score": 0.1,
+    "after_flags": [
+      "dense:numbers_in_s1(4>3)",
+      "dense:long_sentence_s1(47w>44w)",
+      "dense:numbers_in_s2(7>3)",
+      "dense:long_sentence_s2(45w>44w)",
+      "dense:jargon_chain_s2(INT8, PS-PL, AXI-DMA, XCZU1CG)"
+    ],
+    "stats": {
+      "wall_s": 43.25,
+      "prompt_tok": 896,
+      "gen_tok": 149,
+      "gen_tps": 4.46,
+      "prompt_tps": 15.72
+    },
+    "before": "Because both FFT engines use iterative in-place radix-2 BRAM scheduling (4 DSP48E2 each), the corner-turn uses single-buffer BRAM, and sv_ca_cfar_2d uses a streaming (2H_R+1)=9 -column line buffer instead of storing the full RDM, the entire Stage 2 Radar front-end co-exists comfortably alongside the Stage 2 INT8 Hybrid-KalmanNet neural tracker (12,085 params, 9.79 \u03bcs latency) and PS-PL AXI-DMA infrastructure on a single Avnet ZUBoard 1CG ( XCZU1CG ).",
+    "after": "Both FFT engines use the same iterative radix-2 in-place BRAM scheduling with four DSP48E2 blocks each, so the corner-turn stage uses one buffer, and the 2D radar front-end streams nine columns through a line buffer instead of storing the full radar data matrix. Because of that, the whole Stage 2 radar front-end fits alongside the Stage 2 INT8 Hybrid-KalmanNet tracker, which has 12,085 parameters and 9.79 microseconds of latency, plus the PS-PL AXI-DMA infrastructure, all on a single Avnet ZUBoard 1CG (XCZU1CG)."
+  }
+]

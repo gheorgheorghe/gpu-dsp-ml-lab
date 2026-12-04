@@ -1,0 +1,3 @@
+As shown in the bench capture, the power amplifier draws just over a hundred milliamps from a 4.6-volt supply, consuming under half a watt of DC power while delivering strong output power and clean linearity across the target band.
+
+Across our RF receiver front end, every key specification met target on the first tape-out pass: noise figure came in well under budget, input impedance matched cleanly to fifty ohms, oscillator phase noise met the offset requirement, and total on-chip inductance stayed compact to save die area.
