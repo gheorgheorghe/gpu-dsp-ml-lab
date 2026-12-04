@@ -37,7 +37,8 @@ A deterministic linter and local/remote rewrite pipeline inspired by `Inkling-2-
 - **`build_dataset.py` & `data/`** — 42 verified `before → after` pairs (`34` train / `8` eval) seeded from report rewrites and anonymized technical writing samples.
 - **`train_local_qlora.py` & `polish_prose.py`** — Local 4-bit NF4 QLoRA fine-tuning on `Qwen/Qwen2.5-3B-Instruct` (`~73 s` on RTX 5070, `~25 tok/s` inference).
 - **`polish_inkling_local.py`** — Runs `Inkling-2-Mini` (`26.4B / 3.4B-active` MoE, Unsloth `UD-IQ4_XS` 4-bit GGUF) locally via CUDA `llama-server` in hybrid GPU + RAM mode (`--cpu-moe --reasoning-effort none`, `~4.5–5.9 tok/s`, supports `--text`, `--html`, and `--benchmark-studies`).
-- **`train_tinker_inkling.py`** — Remote Tinker LoRA SFT + voice-gated ReST trainer for `thinkingmachines/Inkling-2-Mini` (`tml_v0` renderer).
+- **`harvest_git_pairs.py`, `audit_dataset.py` & `build_v3_dataset.py`** — Extracts real `before → after` edits from git history, enforces a 6-gate deterministic + independent LLM factual-faithfulness audit (`dataset_review.html`), and builds leak-free document-split train/eval datasets (`101` curated `v3` pairs across 33 docs).
+- **`train_tinker_inkling.py` & `polish_tinker.py`** — Remote `$0` Tinker LoRA SFT + voice-gated ReST trainer for `thinkingmachines/Inkling-2-Mini:peft:65536:free` (`tml_v0` renderer) plus a 1-command `k=4` voice-gated CLI polisher (`~4.5 s`/para).
 
 See [prose_polisher/README.md](prose_polisher/README.md) for dataset formatting and fine-tuning details.
 
@@ -69,9 +70,12 @@ See [prose_polisher/README.md](prose_polisher/README.md) for dataset formatting 
 # Polish failing paragraphs in an HTML study using local Inkling-2-Mini GGUF
 .venv/bin/python prose_polisher/polish_inkling_local.py --html path/to/study.html --k 2
 
-# Fine-tune Inkling-2-Mini remotely on Tinker (requires TINKER_API_KEY)
-export TINKER_API_KEY="your-key"
-.venv/bin/python prose_polisher/train_tinker_inkling.py --lora-r 32 --sft-epochs 3 --rest-rounds 1
+# Polish any paragraph or HTML study with your fine-tuned $0 Tinker Inkling-2-Mini v3 LoRA
+.venv/bin/python prose_polisher/polish_tinker.py --text "Paste dense paragraph here..."
+.venv/bin/python prose_polisher/polish_tinker.py --html path/to/study.html --k 4
+
+# Retrain Inkling-2-Mini remotely on Tinker ($0 free PEFT tier)
+.venv/bin/python prose_polisher/train_tinker_inkling.py --sft-epochs 3 --rest-rounds 1 --eval-k 4
 ```
 
 ---

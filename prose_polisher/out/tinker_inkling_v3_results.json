@@ -1,0 +1,261 @@
+{
+  "base_model": "thinkingmachines/Inkling-2-Mini:peft:65536:free",
+  "renderer": "tml_v0",
+  "train_file": "/gemini/gpu-dsp-ml-lab/prose_polisher/data/train_v3.jsonl",
+  "eval_file": "/gemini/gpu-dsp-ml-lab/prose_polisher/data/eval_v3.jsonl",
+  "lora_r": 32,
+  "batch_size": 8,
+  "sft_epochs": 3,
+  "rest_rounds": 1,
+  "eval_k": 4,
+  "sft_checkpoint": "tinker://1a2ea7ea-9893-5c55-9acf-f1b7c0e397b8:train:0/sampler_weights/tech_prose_v3_sft",
+  "final_checkpoint": "tinker://1a2ea7ea-9893-5c55-9acf-f1b7c0e397b8:train:0/sampler_weights/tech_prose_v3_rest",
+  "total_wall_s": 501.21,
+  "sft_history": [
+    {
+      "epoch": 1,
+      "loss_sum": 6583.86,
+      "lr": 0.000188,
+      "wall_s": 119.25
+    },
+    {
+      "epoch": 2,
+      "loss_sum": 3822.33,
+      "lr": 0.000119,
+      "wall_s": 114.19
+    },
+    {
+      "epoch": 3,
+      "loss_sum": 2306.99,
+      "lr": 5e-05,
+      "wall_s": 111.69
+    }
+  ],
+  "rest_summary": {
+    "enabled": true,
+    "winners": 72,
+    "total": 82
+  },
+  "eval_clean": "15/19",
+  "eval_wall_s": 9.86,
+  "eval_results": [
+    {
+      "case": "ctrl_rf_circuit_reports_01",
+      "before_score": 1.0,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 57,
+      "before": "As shown in the bench capture, the power amplifier draws just over a hundred milliamps from a 4.6-volt supply, consuming under half a watt of DC power while delivering strong output power and clean linearity across the target band.",
+      "after": "As shown in the bench capture, the power amplifier draws just over a hundred milliamps from a 4.6-volt supply. That sips under half a watt of DC power while delivering strong output power and clean linearity across the target band."
+    },
+    {
+      "case": "git_e8de5b5_fpga_run_and_flash_guide_02",
+      "before_score": 0.25,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 50,
+      "before": "A single command ( make boot ) invokes AMD xsdb with sw/boot_jtag.tcl to reset the SoC, initialize LPDDR4 and clocks, program the FPGA Programmable Logic (PL) bitstream, and launch both ARM cores (Cortex-R5F #0 + Cortex-A53 #0).",
+      "after": "A single command ( make boot ) invokes AMD xsdb with sw/boot_jtag.tcl to reset the SoC, initialize memory and clocks, program the FPGA bitstream, and launch both processor cores."
+    },
+    {
+      "case": "git_e8de5b5_fpga_run_and_flash_guide_03",
+      "before_score": 0.25,
+      "after_score": 0.75,
+      "after_flags": [
+        "dense:jargon_chain_s1(UART, KSZ9131, PHY, DSP)"
+      ],
+      "n_tokens": 38,
+      "before": "On the UART console ( /dev/ttyUSB1 @ 115200 ) you should see the KSZ9131 PHY negotiate 1000 Mbps and print the DSP slot version:",
+      "after": "On the UART console at /dev/ttyUSB1 , you should see the KSZ9131 PHY negotiate gigabit speed and print the DSP slot version:"
+    },
+    {
+      "case": "bul_fpga_demos_14",
+      "before_score": 0.1,
+      "after_score": 0.5,
+      "after_flags": [
+        "dense:numbers_in_s1(7>3)",
+        "dense:long_sentence_s1(53w>44w)"
+      ],
+      "n_tokens": 96,
+      "before": "Below are the actual live silicon measurements captured from ZUBoard 1CG ( studies/fpga_v4_selfcal_demos.json , mock: false ): Demo 1 shows hardware DRIVE_PHI_TEMPCO flattening thermal bias drift across 25\u201355 \u00b0C, and Demo 4 proves the full 3-slope ADEV bathtub (ARW \u22121/2 \u2192 BI floor 79.9 \u00b0/hr \u2192 RRW +1/2) over 120 gyro-seconds:",
+      "after": "Below are the live silicon measurements from ZUBoard 1CG ( studies/fpga_v4_selfcal_demos.json , mock: false ): Demo 1 shows hardware DRIVE_PHI_TEMPCO flattening thermal bias drift across 25\u201355 \u00b0C, and Demo 4 proves the full three-slope Allan deviation bathtub (flicker walk \u2192 bias floor \u2192 random walk) over 120 gyro-seconds:"
+    },
+    {
+      "case": "git_e8de5b5_ringdown_qfit_and_bias_realism_01",
+      "before_score": 0.75,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 77,
+      "before": "Interactive DRG ringdown & semi-log Q-fitting bench simulator with 100 V DC bias + \u00b120 V bipolar electrostatic mode-matching, plus a complete engineering checklist of the next real-world physics effects ( g -sensitivity, quad setpoint error, 100 V dielectric charging, Ohmic tuning damping, and thermal hysteresis).",
+      "after": "This bench simulator pairs interactive DRG ringdown with semi-log quality-factor fitting, using a 100 V DC bias and \u00b120 V bipolar electrostatic mode matching. It also walks through the next real-world physics effects: g -sensitivity, quad setpoint error, dielectric charging, Ohmic tuning damping, and thermal hysteresis."
+    },
+    {
+      "case": "git_e8de5b5_ringdown_qfit_and_bias_realism_02",
+      "before_score": 0.5,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 64,
+      "before": "Biasing the resonator proof mass at V bias = 100 V and driving tuning electrodes with V tune \u2208 [\u221220 V, +20 V] is a classic high-authority DRG/HRG technique because the cross-term \u22122 V bias V tune gives bipolar, nearly linear frequency & quadrature control :",
+      "after": "Biasing the resonator proof mass at 100 V and driving the tuning electrodes between \u221220 V and +20 V is a classic high-authority DRG/HRG technique. The cross-term \u22122 V bias V tune gives bipolar, nearly linear frequency and quadrature control:"
+    },
+    {
+      "case": "git_e8de5b5_ringdown_qfit_and_bias_realism_03",
+      "before_score": 0.75,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 125,
+      "before": "At 100 V across micron gaps/anchors, trapped oxide charges slowly drift V eff (t) = V bias \u2212 V trap (t) over minutes to days, causing turn-on bias transients and long-\u03c4 RRW. Meanwhile, \u2202k e /\u2202V \u221d 2(V bias \u2212V t ) \u2248 200 V means even 1 mV (10 ppm) of HV supply ripple shifts mode split & quadrature! Fix: ultra-low-noise HV reference + periodic bipolar \u00b1V bias reversal.",
+      "after": "At 100 V across micron gaps and anchors, trapped oxide charges drift the effective bias V eff (t) = V bias \u2212 V trap (t) over minutes to days. That drift causes turn-on bias transients and long-term rebalance drift. Meanwhile, \u2202k e /\u2202V \u221d 2(V bias \u2212V t ) \u2248 200 V means even 1 mV of high-voltage supply ripple shifts mode split and quadrature. The fix is an ultra-low-noise HV reference paired with periodic bipolar \u00b1V bias reversal."
+    },
+    {
+      "case": "git_e8de5b5_ringdown_qfit_and_bias_realism_04",
+      "before_score": 0.75,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 102,
+      "before": "Adding a 100 k\u03a9\u20131 M\u03a9 HV protection resistor on a tuning pin without an AC bypass capacitor to ground dissipates motional current as I\u00b2R heat: Q elec \u22121 = R ser \u03b7\u00b2 / (m\u03c9 0 ) . Worse, if V tx \u2260 V ty , one axis gets damped harder than the other \u2014 injecting artificial anisodamping bias \u0394(1/\u03c4) ! Fix: low-ESR shunt cap right at the package pin.",
+      "after": "Adding a high-value protection resistor on a tuning pin without a ground bypass capacitor dissipates motional current as I\u00b2R heat: Q elec \u22121 = R ser \u03b7\u00b2 / (m\u03c9 0 ) . Worse, if V tx \u2260 V ty , one axis gets damped harder than the other , injecting artificial anisodamping bias \u0394(1/\u03c4) . The fix is a low-ESR shunt capacitor right at the package pin."
+    },
+    {
+      "case": "git_e8de5b5_ringdown_qfit_and_bias_realism_05",
+      "before_score": 0.75,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 71,
+      "before": "Our current ZUBoard 1CG HIL covers Brownian ARW, ADC quantization, quadrature stiffness, anisodamping, TCF thermal drift, and slow RRW. Here are the 6 biggest remaining real-world bias mechanisms to add when hardening the model toward real flight hardware:",
+      "after": "Our current ZUBoard 1CG hardware-in-the-loop covers Brownian angular random walk, ADC quantization, quadrature stiffness, anisodamping, thermal drift, and slow bias random walk. Here are the six biggest remaining real-world bias mechanisms to add when hardening the model toward flight hardware:"
+    },
+    {
+      "case": "git_e8de5b5_drg_bt_sweep_sign_paradox_postmortem_01",
+      "before_score": 0.5,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 121,
+      "before": "An objective, equation-level postmortem of a MEMS DRG SelfCal design review: proving why the implemented DRIVE_PHI_TEMPCO sign was provably correct , solving the Standard BT = 0 vs. Retuned BT = \u22121\u00d7 paradox via a 2\u00d72 experimental truth table, separating valid empirical breakthroughs from legitimate review critiques, and specifying the 3-experiment closure protocol. New to DRG terms like CLQAdv , DITHER_DEMOD_PHASE , or DRIVE_PHI ? See the DRG Glossary & Control-Code Spec \u2192",
+      "after": "This postmortem examines a MEMS DRG SelfCal design review. It proves why the implemented DRIVE_PHI_TEMPCO sign was correct , resolves the Standard BT = 0 versus Retuned BT = \u22121\u00d7 paradox with a two-by-two truth table, separates valid empirical breakthroughs from legitimate review critiques, and specifies the three-experiment closure protocol. New to terms like CLQAdv , DITHER_DEMOD_PHASE , or DRIVE_PHI ? See the DRG Glossary & Control-Code Spec \u2192"
+    },
+    {
+      "case": "git_e8de5b5_drg_bt_sweep_sign_paradox_postmortem_02",
+      "before_score": 0.25,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 133,
+      "before": "The overarching engineering objective of this SelfCal effort was to mature an autonomous, room-temperature-calibrated MEMS DRG control architecture (using FTR-setpoint sine dither SX ref to observe and cancel drift in real time) across three navigation-grade performance pillars : (1) Turn-On Bias (TOB) repeatability, (2) 290\u2013320 K temperature stability without per-unit thermal oven ramps, and (3) high-dynamics stability up to 1000 \u00b0/s\u00b2 . Below is an objective retrospective of how far each pillar progressed, whether the underlying physics and fixes held up under audit, and how the remaining open items were closed in this lab:",
+      "after": "The overarching engineering objective of this SelfCal effort was to mature an autonomous, room-temperature-calibrated DRG control architecture that uses sine dither to observe and cancel drift in real time. That architecture had to hold up across three navigation-grade performance pillars: turn-on bias repeatability, wide temperature stability without per-unit thermal oven ramps, and high-dynamics stability up to 1000 \u00b0/s\u00b2 . Below is an objective retrospective of how far each pillar progressed, whether the underlying physics and fixes held up under audit, and how the remaining open items were closed in this lab:"
+    },
+    {
+      "case": "git_e8de5b5_drg_bt_sweep_sign_paradox_postmortem_03",
+      "before_score": 0.5,
+      "after_score": 0.5,
+      "after_flags": [
+        "dense:parenthetical_spec_dump( +10.2 dph/Hz , equivalent to \u22122.56 dph/K at s...)",
+        "dense:numbers_in_s1(4>3)"
+      ],
+      "n_tokens": 100,
+      "before": "Let +B denote the uncompensated Temperature-Sweep bias slope ( +10.2 dph/Hz , equivalent to \u22122.56 dph/K at Silicon's \u22120.25 Hz/K TCF), and let +\u03b1 = +0.020 \u00b0/Hz be the measured optimal DRIVE_PHI slope vs. frequency. Placing all four bench experiments into a single 2\u00d72 truth table resolves the sign debate by pure algebra:",
+      "after": "Let +B denote the uncompensated temperature-sweep bias slope ( +10.2 dph/Hz , equivalent to \u22122.56 dph/K at silicon's \u22120.25 Hz/K thermal frequency coefficient), and let +\u03b1 = +0.020 \u00b0/Hz be the measured optimal drive-phase slope versus frequency. Placing all four bench experiments into a single 2\u00d72 truth table resolves the sign debate by pure algebra:"
+    },
+    {
+      "case": "git_e8de5b5_drg_bt_sweep_sign_paradox_postmortem_04",
+      "before_score": 0.75,
+      "after_score": 0.75,
+      "after_flags": [
+        "dense:long_sentence_s1(51w>44w)"
+      ],
+      "n_tokens": 78,
+      "before": "During design reviews of mode-matched SelfCal DRGs, one of the toughest physics questions is: \"If the silicon ring is a rigid etched crystal, why does the principal mode angle \u03b8 \u03c9 shift from turn-on to turn-on?!\" The answer is a classic eigenvalue degeneracy effect amplified by 100 V electrostatic biasing:",
+      "after": "During design reviews of mode-matched SelfCal rings, one of the toughest physics questions is: \"If the silicon ring is a rigid etched crystal, why does the principal mode angle \u03b8 \u03c9 shift from turn-on to turn-on?!\" The answer is a classic eigenvalue degeneracy effect amplified by 100 V electrostatic biasing:"
+    },
+    {
+      "case": "git_e8de5b5_fpga_fixed_point_vs_float64_01",
+      "before_score": 0.1,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 54,
+      "before": "Measured live on physical ZUBoard 1CG hardware ( VERSION = 0x5A550101 , 1 MHz HIL physics, GbE UDP + AXI-DMA) across all 3 gyro presets against the 64-bit float64 Python golden model.",
+      "after": "Measured live on physical ZUBoard 1CG hardware with a 1 MHz hardware-in-the-loop physics model over Ethernet and DMA. Results cover all three gyro presets against the 64-bit Python golden model."
+    },
+    {
+      "case": "git_e8de5b5_fpga_fixed_point_vs_float64_02",
+      "before_score": 0.5,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 63,
+      "before": "Capturing 30 seconds at 200 Hz (6,000 live DMA frames after discarding a 2.5 s warmup burst) directly separates the FPGA's fixed-point quantization noise floor from the on-chip thermal + RRW noise engine:",
+      "after": "Capturing 30 seconds of live data at 200 Hz yields roughly 6,000 DMA frames after discarding a short warmup burst. That separation isolates the FPGA's fixed-point quantization noise floor from the on-chip thermal and random-walk noise engine:"
+    },
+    {
+      "case": "ctrl_mems_fpga_northfinding_ppt_01",
+      "before_score": 1.0,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 62,
+      "before": "Offloading the static DC physics model from the FPGA onto the processor lets us change device parameters like Q factor or electrode bias in the middle of a simulation. That way we can swap in a new virtual device in a single run without waiting thirty minutes to rebuild a new bitstream.",
+      "after": "Offloading the static DC physics model from the FPGA onto the processor lets us change device parameters like Q factor or electrode bias in the middle of a simulation. That way we can swap in a new virtual device in a single run without waiting thirty minutes to rebuild a new bitstream."
+    },
+    {
+      "case": "ctrl_mems_fpga_northfinding_ppt_02",
+      "before_score": 1.0,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 60,
+      "before": "When converting a continuous-time resonator model to fixed-point hardware, we keep quantization error small and move unchanging DC terms off the FPGA to leave timing slack for a faster clock. The fast harmonic model and its integrators stay on programmable logic.",
+      "after": "When converting a continuous-time resonator model to fixed-point hardware, we keep quantization error small and move unchanging DC terms off the FPGA to leave timing slack for a faster clock. The fast harmonic model and its integrators stay on programmable logic."
+    },
+    {
+      "case": "ctrl_mems_fpga_northfinding_ppt_03",
+      "before_score": 1.0,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 79,
+      "before": "Code compiled to C on the processing system can be tuned live during a run, but the processor cannot keep up with high-frequency carrier sine waves. Blocks compiled to hardware logic cannot be edited on the fly without regenerating the bitstream. That is why modulators and integrators go on programmable logic while slower PID loops stay on the processor for live tuning.",
+      "after": "Code compiled to C on the processing system can be tuned live during a run, but the processor cannot keep up with high-frequency carrier sine waves. Blocks compiled to hardware logic cannot be edited on the fly without regenerating the bitstream. That is why modulators and integrators go on programmable logic while slower PID loops stay on the processor for live tuning."
+    },
+    {
+      "case": "ctrl_mems_fpga_northfinding_ppt_04",
+      "before_score": 1.0,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 60,
+      "before": "Conventional MEMS accelerometers apply equal bias voltages to both terminals, which produces a symmetric parabolic response centered at zero acceleration. Using an asymmetric differential bias shifts the parabola sideways, giving higher sensitivity and a cleaner linear region right around zero g.",
+      "after": "Conventional MEMS accelerometers apply equal bias voltages to both terminals, which produces a symmetric parabolic response centered at zero acceleration. Using an asymmetric differential bias shifts the parabola sideways, giving higher sensitivity and a cleaner linear region right around zero g."
+    }
+  ],
+  "study_bench_clean": "1/3",
+  "study_bench_wall_s": 5.66,
+  "study_bench_results": [
+    {
+      "case": "r5f_autonomous_selfcal_gn.html:L20 (before=0.10)",
+      "before_score": 0.1,
+      "after_score": 1.0,
+      "after_flags": [],
+      "n_tokens": 133,
+      "before": "Deterministic, heap-free C99 implementation ( sw/r5f_realtime/src/drg_selfcal_gn.c ) combining non-blocking 4-electrode Gauss-Newton / Levenberg-Marquardt mode-matching ( BT1, BT2, BX1, BX2 ) with the full Fix 1A\u20133C SelfCal control architecture and Fix 4A\u20134C Real-Silicon Noise Upgrades (Synchronous Adaptive LMS f d +2f d Dither Canceller, Band-Limited dsx/dt Differentiator, and Optimal Slow Wiener \u03c4 SC ) mapped onto Stage 1 v4 RTL registers ( 0x5A55_0104 ) and verified across 6 C99 HIL scenarios + 15/15 pytest checks.",
+      "after": "This paragraph packs too many acronyms and register addresses into one sentence. Here is a clearer version:\nA deterministic, heap-free C99 implementation in sw/r5f_realtime/src/drg_selfcal_gn.c combines non-blocking four-electrode Gauss-Newton mode matching with the full SelfCal control architecture and Real-Silicon Noise Upgrades. It maps the adaptive dither canceller, band-limited differentiator, and optimal slow time-constant estimator onto Stage 1 v4 registers and passes six hardware-in-the-loop scenarios with all pytest checks."
+    },
+    {
+      "case": "mems_gyro_hardware_startup_feasibility.html:L32 (before=0.10)",
+      "before_score": 0.1,
+      "after_score": 0.5,
+      "after_flags": [
+        "dense:numbers_in_s2(6>3)",
+        "dense:long_sentence_s2(53w>44w)"
+      ],
+      "n_tokens": 139,
+      "before": "1. Our Digital Core Is Already Production-Class \u2014 The Real Battle Is Physics, Packaging & Test: Our live XCZU1CG Stage 1 v4 control engine ( 0.91 \u03bcHz 40-bit NCO, 24-bit Q2.22 lock-in, 32-bit Q10.22 PI loops, 0xB0/0xB4 DRIVE_PHI_TEMPCO , Schmitt Slew-Freeze, CTRL[9] Mode-Reversal, and Cortex-R5F Gauss-Newton tuner) already sits below 0.027 \u00b0/hr fixed-point floor and fits all 3 gyro axes inside a single $75 XCZU1CG once the synthetic HIL plant is removed. Turning it into a physical gyro shifts 85% of technical risk to zeptofarad capacitive pickoff, HV electrostatic bias stability, sub-mTorr NEG getter vacuum longevity, and thermal/stress hysteresis .",
+      "after": "1. Our Digital Core Is Already Production-Class \u2014 The Real Battle Is Physics, Packaging & Test: Our live XCZU1CG Stage 1 v4 control engine already sits below a 0.027 \u00b0/hr fixed-point floor and fits all three gyro axes inside a single $75 XCZU1CG once the synthetic hardware-in-the-loop plant is removed. Turning it into a physical gyro shifts roughly 85% of technical risk to zeptofarad capacitive pickoff, high-voltage electrostatic bias stability, sub-mTorr getter vacuum longevity, and thermal and stress hysteresis ."
+    },
+    {
+      "case": "stage2_radar_rdm_cfar_rtl.html:L143 (before=0.10)",
+      "before_score": 0.1,
+      "after_score": 0.5,
+      "after_flags": [
+        "dense:numbers_in_s1(4>3)",
+        "dense:long_sentence_s1(64w>44w)"
+      ],
+      "n_tokens": 98,
+      "before": "Because both FFT engines use iterative in-place radix-2 BRAM scheduling (4 DSP48E2 each), the corner-turn uses single-buffer BRAM, and sv_ca_cfar_2d uses a streaming (2H_R+1)=9 -column line buffer instead of storing the full RDM, the entire Stage 2 Radar front-end co-exists comfortably alongside the Stage 2 INT8 Hybrid-KalmanNet neural tracker (12,085 params, 9.79 \u03bcs latency) and PS-PL AXI-DMA infrastructure on a single Avnet ZUBoard 1CG ( XCZU1CG ).",
+      "after": "Because both FFT engines use iterative in-place radix-2 block-memory scheduling, the corner-turn uses single-buffer memory, and sv_ca_cfar_2d streams through a nine-column line buffer instead of storing the full range-Doppler map, the entire radar front-end co-exists alongside the INT8 Hybrid-KalmanNet neural tracker and DMA control logic on a single Avnet ZUBoard 1CG ."
+    }
+  ]
+}
