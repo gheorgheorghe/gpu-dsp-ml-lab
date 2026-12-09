@@ -32,16 +32,16 @@ import os
 import subprocess
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
 import numpy as np
 import torch
+from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
 
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
@@ -153,7 +153,7 @@ def div_round_scalar(num: int, den: int) -> int:
     return -(((-num) + half) // den)
 
 
-def build_luts() -> Dict[str, np.ndarray]:
+def build_luts() -> dict[str, np.ndarray]:
     xs_silu = (np.arange(SILU_SEGMENTS + 1, dtype=np.float64) * SILU_STEP + SILU_MIN_Q) / ACT_SCALE
     silu_lut = clamp_i16_np(np.rint((xs_silu / (1.0 + np.exp(-xs_silu))) * ACT_SCALE))
 
@@ -249,9 +249,9 @@ def tanh_q15_scalar(x_q: int, lut: np.ndarray) -> int:
 # ---------------------------------------------------------------------------
 # Activation Dynamic-Range Profiler (512 Held-Out 3D Trajectories)
 # ---------------------------------------------------------------------------
-def profile_activations_fp32(model: torch.nn.Module, Y_test_t: torch.Tensor, m01) -> Dict[str, Dict[str, float]]:
+def profile_activations_fp32(model: torch.nn.Module, Y_test_t: torch.Tensor, m01) -> dict[str, dict[str, float]]:
     """Measure exact min/max/absmax across all 6 neural layers over held-out 3D trajectories."""
-    stats: Dict[str, List[float]] = {}
+    stats: dict[str, list[float]] = {}
 
     def rec(name: str, t: torch.Tensor):
         mn = float(t.min().item())
@@ -385,7 +385,7 @@ def profile_activations_fp32(model: torch.nn.Module, Y_test_t: torch.Tensor, m01
 # ---------------------------------------------------------------------------
 # Per-Output-Channel Symmetric INT8 Quantization
 # ---------------------------------------------------------------------------
-def quantize_linear(weight: np.ndarray, bias: np.ndarray) -> Dict[str, np.ndarray]:
+def quantize_linear(weight: np.ndarray, bias: np.ndarray) -> dict[str, np.ndarray]:
     """
     Per-output-channel symmetric INT8 weight quantization + uint16 RSHIFT=22 multiplier.
     weight shape: (C_out, C_in), bias shape: (C_out,)
@@ -413,7 +413,7 @@ def quantize_linear(weight: np.ndarray, bias: np.ndarray) -> Dict[str, np.ndarra
     return {"w_q": w_q, "mult": mult, "b_q": b_q, "eff_scales": scales}
 
 
-def quantize_split_kalmannet(state_dict: Dict[str, torch.Tensor]) -> Dict:
+def quantize_split_kalmannet(state_dict: dict[str, torch.Tensor]) -> dict:
     sd = {k: v.detach().cpu().numpy() for k, v in state_dict.items()}
     luts = build_luts()
     return {
@@ -434,7 +434,7 @@ def quantize_split_kalmannet(state_dict: Dict[str, torch.Tensor]) -> Dict:
 # ---------------------------------------------------------------------------
 # Batched Exact-Integer Evaluator (512 3D Trajectories, 0-LSB C99 Match)
 # ---------------------------------------------------------------------------
-def linear_q_batch(x_q: np.ndarray, layer: Dict[str, np.ndarray], shift: int) -> np.ndarray:
+def linear_q_batch(x_q: np.ndarray, layer: dict[str, np.ndarray], shift: int) -> np.ndarray:
     """Exact integer GEMV across batch: x_q (B, C_in) -> y_q10 (B, C_out)."""
     acc = x_q.astype(np.int64) @ layer["w_q"].astype(np.int64).T
     y = rshift_round_np(acc * layer["mult"].astype(np.int64)[None, :], shift) + layer["b_q"].astype(np.int64)[None, :]
@@ -444,8 +444,8 @@ def linear_q_batch(x_q: np.ndarray, layer: Dict[str, np.ndarray], shift: int) ->
 def gru_cell_q_batch(
     x_q10: np.ndarray,
     h_q15: np.ndarray,
-    layer_ih: Dict[str, np.ndarray],
-    layer_hh: Dict[str, np.ndarray],
+    layer_ih: dict[str, np.ndarray],
+    layer_hh: dict[str, np.ndarray],
     sig_lut: np.ndarray,
     tanh_lut: np.ndarray,
 ) -> np.ndarray:
@@ -472,8 +472,8 @@ def neural_core_step_batch(
     f_state_q10: np.ndarray,
     h_innov: np.ndarray,
     h_state: np.ndarray,
-    q: Dict,
-) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    q: dict,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Exact bit-identical batch version of C99 `split_knet_step_q10` (6x4 3D LOS gain)."""
     B = f_innov_q10.shape[0]
     ii = silu_q10_np(linear_q_batch(f_innov_q10, q["innov_in"], RSHIFT), q["silu_lut"])
@@ -526,10 +526,10 @@ def _rotate_cart_to_los_np(vec6: np.ndarray, ca: np.ndarray, sa: np.ndarray, ce:
 
 def run_int8_tracker_batch(
     Y_meas: np.ndarray,
-    q: Dict,
+    q: dict,
     m01,
-    record_indices: List[int] = None,
-) -> Dict:
+    record_indices: list[int] | None = None,
+) -> dict:
     """
     Run full closed-loop 3D Split-KalmanNet tracker with exact INT8/Fixed-Point neural core
     and analytical 3D spherical/CV radar kinematics across a batch of trajectories.
@@ -561,11 +561,11 @@ def run_int8_tracker_batch(
     K_los_all = np.zeros((B, T, GAIN_N_ROWS, GAIN_N_COLS), dtype=np.float64)
 
     rec_set = list(record_indices) if record_indices else []
-    rec_fi = {i: [] for i in rec_set}
-    rec_fs = {i: [] for i in rec_set}
-    rec_hi = {i: [] for i in rec_set}
-    rec_hs = {i: [] for i in rec_set}
-    rec_klos = {i: [] for i in rec_set}
+    rec_fi: dict[int, list] = {i: [] for i in rec_set}
+    rec_fs: dict[int, list] = {i: [] for i in rec_set}
+    rec_hi: dict[int, list] = {i: [] for i in rec_set}
+    rec_hs: dict[int, list] = {i: [] for i in rec_set}
+    rec_klos: dict[int, list] = {i: [] for i in rec_set}
 
     for k in range(2, T):
         x_pred = x_prev @ F.T
@@ -669,7 +669,7 @@ def run_int8_tracker_batch(
 class StreamingInt8SplitKalmanNet:
     """Single-track streaming integer 3D Split-KalmanNet matching C99/HLS bit-for-bit."""
 
-    def __init__(self, q: Dict):
+    def __init__(self, q: dict):
         self.q = q
         self.reset()
 
@@ -678,7 +678,7 @@ class StreamingInt8SplitKalmanNet:
         self.h_state = np.zeros(HIDDEN_DIM, dtype=np.int16)
 
     @staticmethod
-    def _linear_step(x_q: np.ndarray, layer: Dict[str, np.ndarray], shift: int) -> np.ndarray:
+    def _linear_step(x_q: np.ndarray, layer: dict[str, np.ndarray], shift: int) -> np.ndarray:
         w = layer["w_q"].astype(np.int64)
         m = layer["mult"].astype(np.int64)
         b = layer["b_q"].astype(np.int64)
@@ -689,8 +689,8 @@ class StreamingInt8SplitKalmanNet:
         self,
         x_q10: np.ndarray,
         h_q15: np.ndarray,
-        l_ih: Dict[str, np.ndarray],
-        l_hh: Dict[str, np.ndarray],
+        l_ih: dict[str, np.ndarray],
+        l_hh: dict[str, np.ndarray],
     ) -> np.ndarray:
         gi = self._linear_step(x_q10, l_ih, RSHIFT)
         gh = self._linear_step(h_q15, l_hh, RSHIFT_H2A)
@@ -751,7 +751,7 @@ def compute_regime_metrics(
     X_hat: np.ndarray,
     glint_mask: np.ndarray,
     maneuver_mask: np.ndarray,
-) -> Dict[str, float]:
+) -> dict[str, float]:
     sl = slice(5, None)
     dx = X_hat[:, sl, 0] - X_true[:, sl, 0]
     dy = X_hat[:, sl, 2] - X_true[:, sl, 2]
@@ -795,11 +795,11 @@ def _fmt_c_array(arr: np.ndarray, per_line: int = 16) -> str:
 
 
 def emit_zu1cg_c_hls_tree(
-    q: Dict,
-    golden_trajs: List[Dict[str, np.ndarray]],
+    q: dict,
+    golden_trajs: list[dict[str, np.ndarray]],
     export_dir: Path,
     total_params: int,
-) -> Dict:
+) -> dict:
     export_dir.mkdir(parents=True, exist_ok=True)
 
     # 1. Header: zu1cg_split_kalmannet.h
@@ -935,7 +935,7 @@ void split_knet_step_q10(
         "",
     ]
 
-    def emit_linear_arrays(prefix: str, layer: Dict[str, np.ndarray]):
+    def emit_linear_arrays(prefix: str, layer: dict[str, np.ndarray]):
         w = layer["w_q"]
         co, ci = w.shape
         w_parts.append(f"static const int8_t {prefix}_W[{co}][{ci}] = {{")
@@ -1415,7 +1415,7 @@ int main(void) {
 # ---------------------------------------------------------------------------
 # AMD XCZU1CG Resource & Stage 2 Radar Coexistence Budget Analyzer
 # ---------------------------------------------------------------------------
-def compute_zu1cg_resource_budget(q: Dict) -> Dict:
+def compute_zu1cg_resource_budget(q: dict) -> dict:
     layers = [
         q["innov_in"], q["gru_innov_ih"], q["gru_innov_hh"],
         q["state_in"], q["gru_state_ih"], q["gru_state_hh"],
@@ -1512,12 +1512,12 @@ def compute_zu1cg_resource_budget(q: Dict) -> Dict:
 # 4-Panel Dark-Mode Verification Figure (3D Showcase)
 # ---------------------------------------------------------------------------
 def make_export_figure(
-    showcase: Dict,
+    showcase: dict,
     pos_delta_xyz: np.ndarray,
     gain_delta: np.ndarray,
-    quant_stats: Dict,
-    metrics_all: Dict,
-    budget: Dict,
+    quant_stats: dict,
+    metrics_all: dict,
+    budget: dict,
     m01,
     out_path: Path,
 ):

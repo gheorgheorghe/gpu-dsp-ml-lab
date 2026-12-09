@@ -15,7 +15,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import re
 import signal
 import subprocess
@@ -23,13 +22,15 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+import html as html_lib  # noqa: E402
+
 from build_dataset import SYSTEM_PROMPT  # noqa: E402
 from tech_voice_gate import evaluate_prose  # noqa: E402
-import html as html_lib  # noqa: E402
 
 
 def extract_html_paragraphs(path: Path) -> list[tuple[int, str]]:

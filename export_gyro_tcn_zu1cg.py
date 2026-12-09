@@ -29,11 +29,11 @@ import os
 import subprocess
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -205,7 +205,7 @@ def channel_layernorm_q10_vec(
 # ---------------------------------------------------------------------------
 # Quantization of CausalGyroTCN State Dict
 # ---------------------------------------------------------------------------
-def quantize_conv(weight: np.ndarray, bias: np.ndarray) -> Dict[str, np.ndarray]:
+def quantize_conv(weight: np.ndarray, bias: np.ndarray) -> dict[str, np.ndarray]:
     """
     Per-output-channel symmetric INT8 weight quantization + uint16 RSHIFT=22 multiplier.
     weight shape: (C_out, C_in, K)
@@ -234,24 +234,25 @@ def quantize_conv(weight: np.ndarray, bias: np.ndarray) -> Dict[str, np.ndarray]
     return {"w_q": w_q, "mult": mult, "b_q": b_q, "eff_scales": scales}
 
 
-def quantize_ln(weight: np.ndarray, bias: np.ndarray) -> Dict[str, np.ndarray]:
+def quantize_ln(weight: np.ndarray, bias: np.ndarray) -> dict[str, np.ndarray]:
     gamma_q12 = clamp_i16_np(np.rint(weight.astype(np.float64) * GAMMA_SCALE))
     beta_q10 = clamp_i16_np(np.rint(bias.astype(np.float64) * ACT_SCALE))
     return {"gamma_q12": gamma_q12, "beta_q10": beta_q10}
 
 
-def quantize_gyro_tcn(state_dict: Dict[str, torch.Tensor]) -> Dict:
+def quantize_gyro_tcn(state_dict: dict[str, torch.Tensor]) -> dict:
     sd = {k: v.detach().cpu().numpy() for k, v in state_dict.items()}
-    q = {
+    blocks: list[dict[str, object]] = []
+    q: dict[str, object] = {
         "silu_lut": build_silu_lut(),
         "stem_conv": quantize_conv(sd["stem.0.weight"], sd["stem.0.bias"]),
         "stem_ln": quantize_ln(sd["stem.1.ln.weight"], sd["stem.1.ln.bias"]),
-        "blocks": [],
+        "blocks": blocks,
         "head0_conv": quantize_conv(sd["head.0.weight"], sd["head.0.bias"]),
         "head2_conv": quantize_conv(sd["head.2.weight"], sd["head.2.bias"]),
     }
     for i, d in enumerate(DILATIONS):
-        q["blocks"].append({
+        blocks.append({
             "dilation": d,
             "conv1": quantize_conv(sd[f"blocks.{i}.conv1.weight"], sd[f"blocks.{i}.conv1.bias"]),
             "norm1": quantize_ln(sd[f"blocks.{i}.norm1.ln.weight"], sd[f"blocks.{i}.norm1.ln.bias"]),
@@ -264,7 +265,7 @@ def quantize_gyro_tcn(state_dict: Dict[str, torch.Tensor]) -> Dict:
 # ---------------------------------------------------------------------------
 # Fast Vectorized Exact-Integer Sequence Evaluator (Matches C99 to 0 LSB)
 # ---------------------------------------------------------------------------
-def conv1d_k1_q10_seq(x_q: np.ndarray, layer: Dict[str, np.ndarray]) -> np.ndarray:
+def conv1d_k1_q10_seq(x_q: np.ndarray, layer: dict[str, np.ndarray]) -> np.ndarray:
     """Exact integer 1x1 conv on (C_in, L) -> (C_out, L)."""
     w_q = layer["w_q"][:, :, 0].astype(np.int64)      # (C_out, C_in)
     mult = layer["mult"].astype(np.int64)[:, None]    # (C_out, 1)
@@ -274,7 +275,7 @@ def conv1d_k1_q10_seq(x_q: np.ndarray, layer: Dict[str, np.ndarray]) -> np.ndarr
     return clamp_i16_np(y)
 
 
-def conv1d_k3_causal_q10_seq(x_q: np.ndarray, layer: Dict[str, np.ndarray], dilation: int) -> np.ndarray:
+def conv1d_k3_causal_q10_seq(x_q: np.ndarray, layer: dict[str, np.ndarray], dilation: int) -> np.ndarray:
     """Exact integer causal dilated k=3 conv on (C_in, L) -> (C_out, L)."""
     C_in, L = x_q.shape
     w0 = layer["w_q"][:, :, 0].astype(np.int64)       # tap t - 2*d
@@ -294,7 +295,7 @@ def conv1d_k3_causal_q10_seq(x_q: np.ndarray, layer: Dict[str, np.ndarray], dila
     return clamp_i16_np(y)
 
 
-def run_quantized_seq(x_f32: np.ndarray, q: Dict) -> np.ndarray:
+def run_quantized_seq(x_f32: np.ndarray, q: dict) -> np.ndarray:
     """
     Run exact fixed-point INT8/Q6.10 CausalGyroTCN over one sequence x_f32: (10, L).
     Returns int16 Q6.10 output array of shape (L,).
@@ -327,7 +328,7 @@ def run_quantized_seq(x_f32: np.ndarray, q: Dict) -> np.ndarray:
 class StreamingInt8GyroTCN:
     """Per-sample circular ring-buffer streaming engine matching C99/HLS bit-for-bit."""
 
-    def __init__(self, q: Dict):
+    def __init__(self, q: dict):
         self.q = q
         self.reset()
 
@@ -338,7 +339,7 @@ class StreamingInt8GyroTCN:
         self.head2 = [0] * len(DILATIONS)
 
     @staticmethod
-    def _conv1_step(x_q: np.ndarray, layer: Dict[str, np.ndarray]) -> np.ndarray:
+    def _conv1_step(x_q: np.ndarray, layer: dict[str, np.ndarray]) -> np.ndarray:
         w_q = layer["w_q"][:, :, 0].astype(np.int64)
         mult = layer["mult"].astype(np.int64)
         b_q = layer["b_q"].astype(np.int64)
@@ -351,8 +352,8 @@ class StreamingInt8GyroTCN:
         ring: np.ndarray,
         head: int,
         dilation: int,
-        layer: Dict[str, np.ndarray],
-    ) -> Tuple[np.ndarray, int]:
+        layer: dict[str, np.ndarray],
+    ) -> tuple[np.ndarray, int]:
         mask = (2 * dilation) - 1
         x_old = ring[head].astype(np.int64)                   # t - 2*d
         x_mid = ring[(head + dilation) & mask].astype(np.int64)  # t - d
@@ -401,12 +402,12 @@ def _fmt_c_array(arr: np.ndarray, per_line: int = 16) -> str:
 
 
 def emit_zu1cg_c_hls_tree(
-    q: Dict,
+    q: dict,
     bias_scale_dph: float,
     golden_x_q: np.ndarray,
     golden_y_q: np.ndarray,
     export_dir: Path,
-) -> Dict:
+) -> dict:
     export_dir.mkdir(parents=True, exist_ok=True)
 
     # Ring-buffer offsets for all 16 dilated convs in a single flat static array
@@ -527,7 +528,7 @@ static inline int32_t gyro_tcn_q10_to_mdph(int16_t y_q10) {{
     w_parts.append(_fmt_c_array(q["silu_lut"], 16))
     w_parts.append("};\n")
 
-    def emit_conv_arrays(prefix: str, layer: Dict[str, np.ndarray]):
+    def emit_conv_arrays(prefix: str, layer: dict[str, np.ndarray]):
         w = layer["w_q"]  # (C_out, C_in, K)
         # Reorder k=3 to [K][C_out][C_in] for contiguous inner dot products per tap!
         if w.shape[2] == 1:
@@ -552,7 +553,7 @@ static inline int32_t gyro_tcn_q10_to_mdph(int16_t y_q10) {{
         w_parts.append(_fmt_c_array(layer["b_q"], 16))
         w_parts.append("};\n")
 
-    def emit_ln_arrays(prefix: str, ln: Dict[str, np.ndarray]):
+    def emit_ln_arrays(prefix: str, ln: dict[str, np.ndarray]):
         w_parts.append(f"static const int16_t {prefix}_G[{len(ln['gamma_q12'])}] = {{")
         w_parts.append(_fmt_c_array(ln["gamma_q12"], 16))
         w_parts.append("};")
@@ -883,7 +884,7 @@ int16_t gyro_tcn_step_q10(
         "#include <stdint.h>",
         "#include \"zu1cg_gyro_tcn.h\"",
         f"#define GYRO_TCN_N_TEST_STEPS {n_vec}",
-        f"static const int16_t TEST_X_Q10[GYRO_TCN_N_TEST_STEPS][GYRO_TCN_IN_CH] = {{",
+        "static const int16_t TEST_X_Q10[GYRO_TCN_N_TEST_STEPS][GYRO_TCN_IN_CH] = {",
     ]
     for t in range(n_vec):
         tv_parts.append("    {" + ", ".join(str(int(v)) for v in golden_x_q[:, t]) + "},")
@@ -985,7 +986,7 @@ int main(void) {
 # ---------------------------------------------------------------------------
 # AMD XCZU1CG Resource & Coexistence Budget Analyzer
 # ---------------------------------------------------------------------------
-def compute_zu1cg_resource_budget(q: Dict) -> Dict:
+def compute_zu1cg_resource_budget(q: dict) -> dict:
     # Exact parameter & byte counts
     conv_layers = [q["stem_conv"], q["head0_conv"], q["head2_conv"]]
     for b in q["blocks"]:
@@ -1079,11 +1080,11 @@ def compute_zu1cg_resource_budget(q: Dict) -> Dict:
 # Plotting
 # ---------------------------------------------------------------------------
 def make_export_figure(
-    showcase: Dict,
-    adev: Dict,
+    showcase: dict,
+    adev: dict,
     quant_res_dph: np.ndarray,
-    budget: Dict,
-    summary: Dict,
+    budget: dict,
+    summary: dict,
     out_path: Path,
 ):
     plt.style.use("default")
@@ -1222,7 +1223,7 @@ def main():
     bias_tot = np.stack([r["bias_total"] for r in runs], axis=0).astype(np.float64)
     noise_only = np.stack([r["noise_only"] for r in runs], axis=0).astype(np.float64)
 
-    def summarize(pred: np.ndarray) -> Dict[str, float]:
+    def summarize(pred: np.ndarray) -> dict[str, object]:
         err_det = bias_det - pred
         err_tot = bias_tot - pred
         adev_curves = []
@@ -1231,6 +1232,7 @@ def main():
             t_i, a_i = m03.overlapping_allan_deviation(err_tot[i])
             taus = t_i
             adev_curves.append(a_i)
+        assert taus is not None
         mean_adev = np.mean(np.stack(adev_curves, axis=0), axis=0)
         return {
             "det_rms_dph": round(float(np.sqrt(np.mean(err_det ** 2))), 3),

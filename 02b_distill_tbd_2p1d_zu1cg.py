@@ -38,11 +38,11 @@ import re
 import subprocess
 import time
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -119,9 +119,9 @@ class ConvBNReLU3D(nn.Module):
         self,
         in_ch: int,
         out_ch: int,
-        kernel_size: Tuple[int, int, int],
-        stride: Tuple[int, int, int] = (1, 1, 1),
-        padding: Tuple[int, int, int] = (0, 0, 0),
+        kernel_size: tuple[int, int, int],
+        stride: tuple[int, int, int] = (1, 1, 1),
+        padding: tuple[int, int, int] = (0, 0, 0),
         groups: int = 1,
         use_bn: bool = True,
         use_relu: bool = True,
@@ -452,7 +452,7 @@ def distillation_loss(
     focal_dice_fn,
     alpha: float = 0.55,
     temp: float = 2.0,
-) -> Tuple[torch.Tensor, float, float]:
+) -> tuple[torch.Tensor, float, float]:
     """
     Combined Knowledge Distillation objective for dense sparse-target Radar TBD:
       L = (1 - alpha) * L_hard(z_S, y) + alpha * T^2 * L_KD(z_S, z_T; T)
@@ -489,7 +489,7 @@ def distillation_loss(
 # ---------------------------------------------------------------------------
 # Per-Channel INT8 Quantization & Exact Integer Simulation (0-LSB Match to C99)
 # ---------------------------------------------------------------------------
-def quantize_conv_layer(conv: nn.Module) -> Dict[str, np.ndarray]:
+def quantize_conv_layer(conv: nn.Module) -> dict[str, np.ndarray]:
     """Per-output-channel symmetric INT8 weights + uint32 RSHIFT=22 mult + int32 Q6.10 bias."""
     w = conv.weight.detach().cpu().numpy().astype(np.float64)
     b = conv.bias.detach().cpu().numpy().astype(np.float64) if conv.bias is not None else np.zeros(w.shape[0], dtype=np.float64)
@@ -544,7 +544,7 @@ def _get_submod(model: nn.Module, dotted: str) -> nn.Module:
     return cur
 
 
-def quantize_student_model(model: TBD2p1DStudent) -> Dict[str, Dict[str, np.ndarray]]:
+def quantize_student_model(model: TBD2p1DStudent) -> dict[str, dict[str, np.ndarray]]:
     """Quantize every BN-folded conv layer of TBD2p1DStudent to INT8/Q6.10."""
     q = {}
     for name, _dim in LAYER_SPECS:
@@ -578,7 +578,7 @@ class ExactInt8StudentGPU:
     produces 0-LSB BIT-IDENTICAL output to ISO C99 `int64_t`!
     """
 
-    def __init__(self, q: Dict[str, Dict[str, np.ndarray]], device: torch.device):
+    def __init__(self, q: dict[str, dict[str, np.ndarray]], device: torch.device):
         self.device = device
         self.layers = {}
         for name, d in q.items():
@@ -694,7 +694,7 @@ def evaluate_all_four(
     student_fp32: nn.Module,
     student_int8: ExactInt8StudentGPU,
     device: torch.device,
-) -> Dict:
+) -> dict:
     teacher.eval()
     student_fp32.eval()
 
@@ -708,7 +708,7 @@ def evaluate_all_four(
     # 1. Calibrate exact empirical Pfa thresholds across 512 clutter-only stacks (1.8M+ moving-Doppler cells)
     n_clut = 512
     bs = 64
-    clut_lists = {k: [] for k in ("cfar", "teacher", "student_fp32", "student_int8")}
+    clut_lists: dict[str, list[np.ndarray]] = {k: [] for k in ("cfar", "teacher", "student_fp32", "student_int8")}
     for _ in range(n_clut // bs):
         pwr, _, _ = lab02.generate_rdm_batch_gpu(bs, device, mode="clutter_only", generator=eval_gen, np_rng=eval_np)
         inp = lab02.preprocess_rdm_for_cnn(pwr)
@@ -737,8 +737,8 @@ def evaluate_all_four(
     th_1e4 = {k: thresh_for_pfa(clut_sorted[k], 1e-4) for k in clut_sorted}
 
     # 2. Mixed held-out test set for ROC curve (320 stacks) + showcase sample
-    mix_scores = {k: [] for k in clut_sorted}
-    quant_logit_diffs = []
+    mix_scores_raw: dict[str, list[np.ndarray]] = {k: [] for k in clut_sorted}
+    quant_logit_diffs_raw: list[np.ndarray] = []
     for _ in range(5):
         pwr, _, meta = lab02.generate_rdm_batch_gpu(64, device, mode="mixed", generator=eval_gen, np_rng=eval_np)
         inp = lab02.preprocess_rdm_for_cnn(pwr)
@@ -747,16 +747,15 @@ def evaluate_all_four(
             t_s = teacher(inp)[:, 0].float().cpu().numpy()
         sf_s = student_fp32(inp)[:, 0].float().cpu().numpy()
         si_s = student_int8.forward_float(inp)[:, 0].cpu().numpy()
-        quant_logit_diffs.append(np.abs(si_s - sf_s).ravel())
+        quant_logit_diffs_raw.append(np.abs(si_s - sf_s).ravel())
 
-        mix_scores["cfar"].append(lab02.score_target_peaks(cfar_s, meta, "targets"))
-        mix_scores["teacher"].append(lab02.score_target_peaks(t_s, meta, "targets"))
-        mix_scores["student_fp32"].append(lab02.score_target_peaks(sf_s, meta, "targets"))
-        mix_scores["student_int8"].append(lab02.score_target_peaks(si_s, meta, "targets"))
+        mix_scores_raw["cfar"].append(lab02.score_target_peaks(cfar_s, meta, "targets"))
+        mix_scores_raw["teacher"].append(lab02.score_target_peaks(t_s, meta, "targets"))
+        mix_scores_raw["student_fp32"].append(lab02.score_target_peaks(sf_s, meta, "targets"))
+        mix_scores_raw["student_int8"].append(lab02.score_target_peaks(si_s, meta, "targets"))
 
-    for k in mix_scores:
-        mix_scores[k] = np.concatenate(mix_scores[k])
-    quant_logit_diffs = np.concatenate(quant_logit_diffs)
+    mix_scores: dict[str, np.ndarray] = {k: np.concatenate(v) for k, v in mix_scores_raw.items()}
+    quant_logit_diffs = np.concatenate(quant_logit_diffs_raw)
 
     pfa_grid = np.logspace(-5, -1, 45)
     pfa_full = np.concatenate([[0.0], pfa_grid, [1.0]])
@@ -771,9 +770,9 @@ def evaluate_all_four(
 
     # 3. Pd vs SNR sweep (0..14 dB + 15 dB for direct Lab 02 alignment) at exact Pfa = 1e-4
     snr_list = [0.0, 2.0, 3.0, 5.0, 7.0, 9.0, 11.0, 13.0, 14.0]
-    pd_vs_snr = {k: {} for k in clut_sorted}
+    pd_vs_snr: dict[str, dict[str, float]] = {k: {} for k in clut_sorted}
     for snr in snr_list:
-        s_map = {k: [] for k in clut_sorted}
+        s_map: dict[str, list[np.ndarray]] = {k: [] for k in clut_sorted}
         for _ in range(4):  # 256 targets per SNR point
             pwr, _, meta = lab02.generate_rdm_batch_gpu(
                 64, device, mode="snr_eval", fixed_snr_db=snr, generator=eval_gen, np_rng=eval_np
@@ -795,7 +794,7 @@ def evaluate_all_four(
             pd_vs_snr[k][str(int(snr))] = round(float(np.mean(arr >= th_1e4[k])), 4)
 
     # 4. Closely Spaced Masking-Pair Recovery Rate at Pfa = 1e-4 (320 pairs)
-    m_map = {k: [] for k in clut_sorted}
+    m_map: dict[str, list[np.ndarray]] = {k: [] for k in clut_sorted}
     for _ in range(5):
         pwr, _, meta = lab02.generate_rdm_batch_gpu(64, device, mode="masking_eval", generator=eval_gen, np_rng=eval_np)
         inp = lab02.preprocess_rdm_for_cnn(pwr)
@@ -818,9 +817,9 @@ def evaluate_all_four(
     sc_pwr, _, sc_meta = lab02.generate_rdm_batch_gpu(4, device, mode="mixed", generator=sc_gen, np_rng=sc_np)
     # Pick first stack with a weak masked target + >=3 total targets (or index 0)
     sc_idx = 0
-    for k in range(4):
-        if len(sc_meta[k]["weak_masked"]) >= 1 and len(sc_meta[k]["targets"]) >= 3:
-            sc_idx = k
+    for idx in range(4):
+        if len(sc_meta[idx]["weak_masked"]) >= 1 and len(sc_meta[idx]["targets"]) >= 3:
+            sc_idx = idx
             break
     sc_inp = lab02.preprocess_rdm_for_cnn(sc_pwr)
     sc_cfar = lab02.ca_cfar_2d_ratio(sc_pwr[:, :, -1])[:, 0].cpu().numpy()[sc_idx]
@@ -941,13 +940,13 @@ def evaluate_all_four(
 # XCZU1CG Hardware Resource & Latency Budget
 # ---------------------------------------------------------------------------
 def build_zu1cg_resource_budget(
-    q: Dict[str, Dict[str, np.ndarray]],
+    q: dict[str, dict[str, np.ndarray]],
     teacher_params: int,
     student_params: int,
     teacher_macs_8cpi: int,
     student_macs_8cpi: int,
     base_ch: int,
-) -> Dict:
+) -> dict:
     int8_weight_bytes = int(sum(d["w_q"].size for d in q.values()))
     n_out_ch_total = int(sum(d["mult"].size for d in q.values()))
     mult_bytes = n_out_ch_total * 4  # uint32_t
@@ -1064,13 +1063,13 @@ def _fmt_c_array(arr: np.ndarray, per_line: int = 16) -> str:
 
 
 def emit_zu1cg_tbd_2p1d_c_hls(
-    q: Dict[str, Dict[str, np.ndarray]],
+    q: dict[str, dict[str, np.ndarray]],
     base_ch: int,
     golden_x_q10: np.ndarray,
     golden_y_q10: np.ndarray,
-    budget: Dict,
+    budget: dict,
     export_dir: Path,
-) -> Dict:
+) -> dict:
     export_dir.mkdir(parents=True, exist_ok=True)
     c1, c2, c3 = base_ch, base_ch * 2, base_ch * 4
 
@@ -1694,7 +1693,7 @@ def _parula_cmap():
     return LinearSegmentedColormap.from_list("parula", stops, N=256)
 
 
-def make_figure(eval_res: Dict, budget: Dict, c99_res: Dict, out_path: Path):
+def make_figure(eval_res: dict, budget: dict, c99_res: dict, out_path: Path):
     plt.style.use("default")
     fig, axes = plt.subplots(2, 2, figsize=(15.2, 10.6), dpi=160)
     fig.patch.set_facecolor("#FFFFFF")

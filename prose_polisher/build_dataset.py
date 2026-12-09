@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 import random
 import re
+from pathlib import Path
 
 from tech_voice_gate import evaluate_prose
 

@@ -39,7 +39,6 @@ def build_dashboard():
 
     total_train_s = j1["train_time_s"] + j2["train_time_s"] + j3["train_time_s"] + j4["train_time_s"] + j2b["train_time_s"]
     max_vram_mb = max(j1["peak_vram_mb"], j2["peak_vram_mb"], j2b["peak_vram_mb"], j3["peak_vram_mb"], j4["peak_vram_mb"])
-    total_params = j1["n_params"] + j2["n_params"] + j3["n_params"] + j4["n_params"]
     gpu_name = j1["device"]
 
     m1 = j1["metrics"]

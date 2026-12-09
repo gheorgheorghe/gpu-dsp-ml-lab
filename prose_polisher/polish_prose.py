@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from build_dataset import SYSTEM_PROMPT
 from tech_voice_gate import evaluate_prose

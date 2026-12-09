@@ -24,6 +24,7 @@ from pathlib import Path
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -90,7 +91,7 @@ def generate_rdm_batch_gpu(
     zi = zi * bg_scale
 
     target_mask = torch.zeros((B, 1, H, W), device=device, dtype=torch.float32)
-    meta = [{"targets": [], "weak_masked": []} for _ in range(B)]
+    meta: list[dict[str, list]] = [{"targets": [], "weak_masked": []} for _ in range(B)]
 
     if mode == "clutter_only":
         power = (zr * zr + zi * zi).unsqueeze(1)
@@ -404,12 +405,12 @@ def evaluate_detectors(model: nn.Module, device: torch.device):
                     }
                     break
 
-    cfar_mix_scores = np.concatenate(cfar_mix_scores)
-    cnn_mix_scores = np.concatenate(cnn_mix_scores)
+    cfar_mix_arr = np.concatenate(cfar_mix_scores)
+    cnn_mix_arr = np.concatenate(cnn_mix_scores)
 
     pfa_grid = np.logspace(-5, -1, 45)
-    roc_cfar = [float(np.mean(cfar_mix_scores >= thresh_for_pfa(cfar_clut, p))) for p in pfa_grid]
-    roc_cnn = [float(np.mean(cnn_mix_scores >= thresh_for_pfa(cnn_clut, p))) for p in pfa_grid]
+    roc_cfar = [float(np.mean(cfar_mix_arr >= thresh_for_pfa(cfar_clut, p))) for p in pfa_grid]
+    roc_cnn = [float(np.mean(cnn_mix_arr >= thresh_for_pfa(cnn_clut, p))) for p in pfa_grid]
 
     # Compute partial ROC AUC over Pfa in [1e-5, 1e-1] (and full [0, 1] trapezoidal)
     pfa_full = np.concatenate([[0.0], pfa_grid, [1.0]])
@@ -428,10 +429,10 @@ def evaluate_detectors(model: nn.Module, device: torch.device):
                 cnn_s = model(preprocess_rdm_for_cnn(pwr))[:, 0].float().cpu().numpy()
             s_cf.append(score_target_peaks(cfar_s, meta, "targets"))
             s_cn.append(score_target_peaks(cnn_s, meta, "targets"))
-        s_cf = np.concatenate(s_cf)
-        s_cn = np.concatenate(s_cn)
-        pd_snr_cfar[str(int(snr))] = round(float(np.mean(s_cf >= th_cfar_1e4)), 4)
-        pd_snr_cnn[str(int(snr))] = round(float(np.mean(s_cn >= th_cnn_1e4)), 4)
+        s_cf_arr = np.concatenate(s_cf)
+        s_cn_arr = np.concatenate(s_cn)
+        pd_snr_cfar[str(int(snr))] = round(float(np.mean(s_cf_arr >= th_cfar_1e4)), 4)
+        pd_snr_cnn[str(int(snr))] = round(float(np.mean(s_cn_arr >= th_cnn_1e4)), 4)
 
     # 4. Closely Spaced Masking-Pair Recovery Rate at Pfa = 1e-4 (weak target 6.5-10 dB next to 17-21.5 dB interferer)
     m_cf, m_cn = [], []
@@ -442,10 +443,10 @@ def evaluate_detectors(model: nn.Module, device: torch.device):
             cnn_s = model(preprocess_rdm_for_cnn(pwr))[:, 0].float().cpu().numpy()
         m_cf.append(score_target_peaks(cfar_s, meta, "weak_masked"))
         m_cn.append(score_target_peaks(cnn_s, meta, "weak_masked"))
-    m_cf = np.concatenate(m_cf)
-    m_cn = np.concatenate(m_cn)
-    mask_rec_cfar = float(np.mean(m_cf >= th_cfar_1e4))
-    mask_rec_cnn = float(np.mean(m_cn >= th_cnn_1e4))
+    m_cf_arr = np.concatenate(m_cf)
+    m_cn_arr = np.concatenate(m_cn)
+    mask_rec_cfar = float(np.mean(m_cf_arr >= th_cfar_1e4))
+    mask_rec_cnn = float(np.mean(m_cn_arr >= th_cnn_1e4))
 
     return {
         "th_cfar_1e4": th_cfar_1e4,
@@ -455,8 +456,8 @@ def evaluate_detectors(model: nn.Module, device: torch.device):
         "roc_cnn": roc_cnn,
         "roc_auc_cfar": round(auc_cfar, 4),
         "roc_auc_cnn": round(auc_cnn, 4),
-        "pd_at_1e4_mixed_cfar": round(float(np.mean(cfar_mix_scores >= th_cfar_1e4)), 4),
-        "pd_at_1e4_mixed_cnn": round(float(np.mean(cnn_mix_scores >= th_cnn_1e4)), 4),
+        "pd_at_1e4_mixed_cfar": round(float(np.mean(cfar_mix_arr >= th_cfar_1e4)), 4),
+        "pd_at_1e4_mixed_cnn": round(float(np.mean(cnn_mix_arr >= th_cnn_1e4)), 4),
         "pd_vs_snr_cfar": pd_snr_cfar,
         "pd_vs_snr_cnn": pd_snr_cnn,
         "masking_recovery_cfar": round(mask_rec_cfar, 4),

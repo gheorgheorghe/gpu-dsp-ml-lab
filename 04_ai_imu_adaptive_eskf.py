@@ -28,6 +28,7 @@ from pathlib import Path
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
@@ -330,7 +331,6 @@ def extract_imu_windows(a_meas: np.ndarray, w_meas: np.ndarray, indices: np.ndar
     Channels: [ax/10, ay/10, (az-9.81)/10, wx, wy, wz, (||a||-9.81)/10, ||w||]
     Strictly causal window [k - WIN_LEN + 1 .. k].
     """
-    N = len(a_meas)
     a_pad = np.pad(a_meas, ((WIN_LEN - 1, 0), (0, 0)), mode="edge")
     w_pad = np.pad(w_meas, ((WIN_LEN - 1, 0), (0, 0)), mode="edge")
     a_norm = np.linalg.norm(a_pad, axis=1, keepdims=True)
@@ -874,7 +874,7 @@ def main():
     show_pack = None
     best_margin = -1e9
 
-    for i, tr in enumerate(test_trajs):
+    for _i, tr in enumerate(test_trajs):
         ai_p = predict_ai_imu_for_traj(model, tr, device)
         r_fix = run_so3_eskf(tr, adaptive=False)
         r_ai = run_so3_eskf(tr, adaptive=True, ai_preds=ai_p)

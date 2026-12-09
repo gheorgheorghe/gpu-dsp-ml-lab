@@ -14,11 +14,9 @@ engineering studies, hardware reports, and technical documentation:
 from __future__ import annotations
 
 import argparse
-from html.parser import HTMLParser
-import math
-from pathlib import Path
 import re
-import sys
+from html.parser import HTMLParser
+from pathlib import Path
 
 # --- 1. AI-copywriter & slop patterns (adapted from voice_gate_v3 / v5) ---
 ANTITHESIS_PATTERNS: list[tuple[str, str]] = [

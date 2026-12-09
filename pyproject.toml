@@ -1,0 +1,34 @@
+[project]
+name = "gpu-dsp-ml-lab"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+exclude = [".venv", "out", "__pycache__", ".pytest_cache"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "B", "UP"]
+ignore = [
+    "E402",  # module-level import after sys.path/env setup in scripts
+    "E501",  # long scientific formulas/HTML template strings
+    "E701",  # compact one-line guards
+    "E741",  # mathematical variable names (I, l, O)
+    "B905",  # zip() without explicit strict=
+]
+
+[tool.mypy]
+python_version = "3.12"
+ignore_missing_imports = true
+warn_unused_ignores = true
+check_untyped_defs = false
+exclude = ["^out/", "^\\.venv/"]
+
+[[tool.mypy.overrides]]
+module = ["torch", "torch.*", "matplotlib", "matplotlib.*"]
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["."]
+python_files = ["test_*.py"]

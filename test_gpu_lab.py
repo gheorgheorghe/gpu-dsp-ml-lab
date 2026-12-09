@@ -23,8 +23,8 @@ OUT_DIR = ROOT / "out"
 def load_module(stem: str):
     path = ROOT / f"{stem}.py"
     spec = importlib.util.spec_from_file_location(f"mod_{stem}", path)
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
     spec.loader.exec_module(mod)
     return mod
 
@@ -320,6 +320,7 @@ def test_lab06_zu1cg_split_kalmannet_int8_export_and_c99_parity():
 def test_lab02b_distilled_2p1d_student_and_c99_parity():
     import re
     import subprocess
+
     import numpy as np
 
     mod = load_module("02b_distill_tbd_2p1d_zu1cg")

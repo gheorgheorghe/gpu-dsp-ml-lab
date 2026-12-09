@@ -36,8 +36,8 @@ RADAR_PRF_KHZ = 16.0        # df = PRF / 64 = 0.25 kHz -> [-8.0, +7.75] kHz
 def load_mod(stem: str):
     path = ROOT / f"{stem}.py"
     spec = importlib.util.spec_from_file_location(f"m_{stem}", path)
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
-    assert spec.loader is not None
     spec.loader.exec_module(mod)
     return mod
 
@@ -309,6 +309,7 @@ def extract_lab04(device: torch.device):
         if best is None or score > best[0]:
             best = (score, traj, res_fix, res_ai, preds)
 
+    assert best is not None
     _, traj, res_fix, res_ai, preds = best
     # Downsample 7000 steps (100 Hz) -> 700 points (10 Hz); preds are at 20 Hz (1400 pts -> stride 2 -> 700 pts)
     ds = slice(0, len(traj["t"]), 10)

@@ -23,10 +23,10 @@ import argparse
 import asyncio
 import json
 import os
-from pathlib import Path
 import random
 import re
 import time
+from pathlib import Path
 
 from audit_dataset import _evaluate_possibly_bulleted
 from build_dataset import SYSTEM_PROMPT as BASE_SYSTEM_PROMPT

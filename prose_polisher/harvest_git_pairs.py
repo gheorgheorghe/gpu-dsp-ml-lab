@@ -12,13 +12,13 @@ audit_dataset.py and human review before touching data/train.jsonl.
 from __future__ import annotations
 
 import argparse
-from difflib import SequenceMatcher
 import html as html_lib
 import json
-from pathlib import Path
 import re
 import subprocess
 import sys
+from difflib import SequenceMatcher
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -171,7 +171,7 @@ def _pair_changed_blocks(
                 if best_j >= 0 and best_ov >= 0.18:
                     used_a.add(best_j)
                     matched.append((b_item, a_slice[best_j]))
-        for (b_shape, b_txt), (a_shape, a_txt) in matched:
+        for (_b_shape, b_txt), (a_shape, a_txt) in matched:
             if b_txt == a_txt:
                 continue
             # Require meaningful topical overlap (avoid unrelated block swaps)

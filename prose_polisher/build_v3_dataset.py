@@ -14,12 +14,11 @@ Combines:
 from __future__ import annotations
 
 import asyncio
-from collections import Counter, defaultdict
 import json
-from pathlib import Path
 import random
-import re
 import sys
+from collections import Counter, defaultdict
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
@@ -415,7 +414,7 @@ def main() -> None:
         encoding="utf-8",
     )
 
-    print(f"\n=== V3 DATASET BUILT (LEAK-FREE DOCUMENT SPLIT) ===")
+    print("\n=== V3 DATASET BUILT (LEAK-FREE DOCUMENT SPLIT) ===")
     print(f"  Train: {len(train_rows)} pairs across {len({x['doc_group'] for x in train_rows})} docs | shapes={Counter(x['shape'] for x in train_rows)}")
     print(f"  Eval : {len(eval_rows)} pairs across {len(eval_docs)} held-out docs ({sorted(eval_docs)}) | shapes={Counter(x['shape'] for x in eval_rows)}")
     assert not ({x["doc_group"] for x in train_rows} & eval_docs), "Doc leakage detected!"

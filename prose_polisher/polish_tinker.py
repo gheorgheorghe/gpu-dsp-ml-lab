@@ -16,10 +16,10 @@ import argparse
 import asyncio
 import html as html_lib
 import json
-from pathlib import Path
 import re
 import sys
 import time
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
