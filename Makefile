@@ -4,26 +4,33 @@ PY    := $(VENV)/bin/python
 RUFF  := $(VENV)/bin/ruff
 MYPY  := $(VENV)/bin/mypy
 
-.PHONY: help lint typecheck verify-formal test check
+.PHONY: help lint typecheck verify-formal test test-cpu check check-ci
 
 help:
 	@echo "Targets:"
 	@echo "  make lint           Run Ruff static lint checks"
-	@echo "  make typecheck      Run mypy type checks across Python scripts"
+	@echo "  make typecheck      Run mypy type checks across Python scripts and gpu_lab/"
 	@echo "  make verify-formal  Run Z3 SMT formal overflow proofs for ZU1CG INT8 networks"
-	@echo "  make test           Run pytest suite (artifacts + C99 parity + Hypothesis properties)"
-	@echo "  make check          Run full fast gate: lint + typecheck + verify-formal + test"
+	@echo "  make test-cpu       Run CPU-only Hypothesis quantization property tests"
+	@echo "  make test           Run full pytest suite (GPU/artifacts + C99 parity + Hypothesis)"
+	@echo "  make check-ci       Run CPU-hermetic CI gate (lint + typecheck + verify-formal + test-cpu)"
+	@echo "  make check          Run full local gate (lint + typecheck + verify-formal + test)"
 
 lint:
 	$(RUFF) check .
 
 typecheck:
-	$(MYPY) *.py
+	$(MYPY) *.py gpu_lab
 
 verify-formal:
 	$(PY) verify_int8_bounds_z3.py
 
+test-cpu:
+	$(PY) -m pytest -q test_quant_properties.py
+
 test:
 	$(PY) -m pytest -q test_gpu_lab.py test_quant_properties.py
+
+check-ci: lint typecheck verify-formal test-cpu
 
 check: lint typecheck verify-formal test

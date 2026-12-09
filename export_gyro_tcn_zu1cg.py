@@ -84,52 +84,15 @@ def build_silu_lut() -> np.ndarray:
     return np.clip(lut, -32768, 32767).astype(np.int16)
 
 
-def rshift_round_np(val: np.ndarray, shift: int) -> np.ndarray:
-    """Symmetric round-half-away-from-zero right shift (matches C99 rshift_round_i64)."""
-    half = np.int64(1 << (shift - 1))
-    v = val.astype(np.int64, copy=False)
-    return np.where(v >= 0, (v + half) >> shift, -(((-v) + half) >> shift))
-
-
-def rshift_round_scalar(val: int, shift: int) -> int:
-    half = 1 << (shift - 1)
-    if val >= 0:
-        return (val + half) >> shift
-    return -(((-val) + half) >> shift)
-
-
-def div_round_scalar(num: int, den: int) -> int:
-    half = den // 2
-    if num >= 0:
-        return (num + half) // den
-    return -(((-num) + half) // den)
-
-
-def div_round_np(num: np.ndarray, den: int) -> np.ndarray:
-    half = np.int64(den // 2)
-    n = num.astype(np.int64, copy=False)
-    return np.where(n >= 0, (n + half) // den, -(((-n) + half) // den))
-
-
-def isqrt64_np(arr: np.ndarray) -> np.ndarray:
-    """Exact floor integer square root for uint64 arrays (matches C99 isqrt64)."""
-    flat = arr.ravel()
-    out = np.empty(flat.shape, dtype=np.uint64)
-    for i in range(flat.size):
-        out[i] = math.isqrt(int(flat[i]))
-    return out.reshape(arr.shape)
-
-
-def clamp_i16_np(x: np.ndarray) -> np.ndarray:
-    return np.clip(x, -32768, 32767).astype(np.int16)
-
-
-def clamp_i16_scalar(x: int) -> int:
-    if x > 32767:
-        return 32767
-    if x < -32768:
-        return -32768
-    return x
+from gpu_lab.fixed_point import (
+    clamp_i16_np,
+    clamp_i16_scalar,
+    div_round_np,
+    div_round_scalar,
+    isqrt64_np,
+    rshift_round_np,
+    rshift_round_scalar,
+)
 
 
 def silu_q10_np(x_q: np.ndarray, lut: np.ndarray) -> np.ndarray:

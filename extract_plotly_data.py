@@ -14,7 +14,6 @@ Conventions:
     with one-click Bird's-Eye XY toggle).
 """
 
-import importlib.util
 import json
 import math
 from pathlib import Path
@@ -33,13 +32,11 @@ RADAR_R0_KM = 0.50          # 0.50 .. 9.95 km across 64 range bins
 RADAR_PRF_KHZ = 16.0        # df = PRF / 64 = 0.25 kHz -> [-8.0, +7.75] kHz
 
 
+from gpu_lab.loader import load_script_module
+
+
 def load_mod(stem: str):
-    path = ROOT / f"{stem}.py"
-    spec = importlib.util.spec_from_file_location(f"m_{stem}", path)
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    return load_script_module(stem, root=ROOT, prefix="m")
 
 
 def rlist(arr, dec: int = 3):

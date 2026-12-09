@@ -9,24 +9,20 @@ Verifies:
   - Verified held-out benchmark superiority over classical baselines in all 4 labs
 """
 
-import importlib.util
 import json
 from pathlib import Path
 
 import pytest
 import torch
 
+from gpu_lab.loader import load_script_module
+
 ROOT = Path(__file__).resolve().parent
 OUT_DIR = ROOT / "out"
 
 
 def load_module(stem: str):
-    path = ROOT / f"{stem}.py"
-    spec = importlib.util.spec_from_file_location(f"mod_{stem}", path)
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
+    return load_script_module(stem, root=ROOT, prefix="mod")
 
 
 def test_cuda_available_and_compute():
