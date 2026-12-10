@@ -26,10 +26,10 @@ verify-formal:
 	$(PY) verify_int8_bounds_z3.py
 
 test-cpu:
-	$(PY) -m pytest -q test_quant_properties.py
+	$(PY) -m pytest -q test_quant_properties.py test_perf_cpu.py
 
 test:
-	$(PY) -m pytest -q test_gpu_lab.py test_quant_properties.py
+	$(PY) -m pytest -q test_gpu_lab.py test_quant_properties.py test_perf_cpu.py
 
 check-ci: lint typecheck verify-formal test-cpu
 
