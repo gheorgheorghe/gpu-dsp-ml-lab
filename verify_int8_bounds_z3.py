@@ -14,7 +14,7 @@ import sys
 
 import z3
 
-from export_gyro_tcn_zu1cg import (
+from gpu_lab.fixed_point import (
     HID_CH,
     RSHIFT,
     RSHIFT_HALF,

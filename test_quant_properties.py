@@ -8,7 +8,7 @@ import numpy as np
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from export_gyro_tcn_zu1cg import (
+from gpu_lab.fixed_point import (
     ACT_SCALE,
     RSHIFT,
     SILU_MAX_Q,
