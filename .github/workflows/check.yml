@@ -18,6 +18,6 @@ jobs:
         run: |
           python -m venv .venv
           .venv/bin/pip install --upgrade pip
-          .venv/bin/pip install numpy ruff mypy pytest hypothesis z3-solver
+          .venv/bin/pip install numpy ruff mypy pytest pytest-cov hypothesis z3-solver
       - name: Run CPU-hermetic verification gate (lint + typecheck + Z3 + Hypothesis)
         run: make check-ci
